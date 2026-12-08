@@ -1,0 +1,12 @@
+node_modules/
+.next/
+build/
+dist/
+coverage/
+package-lock.json
+pnpm-lock.yaml
+
+# Spec Kit artifacts (read-only, not project source)
+.specify/
+.claude/
+specs/
