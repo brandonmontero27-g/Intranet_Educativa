@@ -12,6 +12,7 @@ export default defineConfig({
       "tests/unit/**/*.test.{ts,tsx}",
       "tests/integration/**/*.test.ts",
     ],
+    fileParallelism: false,
     coverage: {
       provider: "v8",
       reportsDirectory: "./coverage",
