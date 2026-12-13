@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/actions/session";
+import { canPerform } from "@/modules/authorization/services/can-perform";
 import { getInstitution } from "@/modules/institution/services/institution";
 import { InstitutionView } from "./institution-view";
 import { CreateInstitutionForm } from "./create-institution-form";
@@ -5,6 +8,12 @@ import { CreateInstitutionForm } from "./create-institution-form";
 export const dynamic = "force-dynamic";
 
 export default async function InstitucionPage() {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const auth = await canPerform(session.userId, "institution:view");
+  if (!auth.allowed) redirect("/dashboard");
+
   const institution = await getInstitution();
 
   if (!institution) {

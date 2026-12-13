@@ -8,6 +8,8 @@ const PUBLIC_PATHS = new Set([
   "/request-reset",
   "/api/init",
   "/inicializar",
+  "/recuperar-acceso",
+  "/recuperar-acceso/restablecer",
 ]);
 
 function isPublicPath(pathname: string): boolean {

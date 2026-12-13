@@ -2,11 +2,7 @@ import Link from "next/link";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Inicio" },
-  { href: "/dashboard/institucion", label: "Institución" },
-  { href: "/dashboard/usuarios", label: "Usuarios" },
-  { href: "/dashboard/estudiantes", label: "Estudiantes" },
-  { href: "/dashboard/docentes", label: "Docentes" },
-  { href: "/dashboard/padres", label: "Padres" },
+  { href: "/institucion", label: "Institución" },
 ] as const;
 
 export function Sidebar() {

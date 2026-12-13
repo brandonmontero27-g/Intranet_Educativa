@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { LoginForm } from "./login-form";
+
 export default function LoginPage() {
   return (
     <div className="space-y-6">
@@ -9,6 +12,9 @@ export default function LoginPage() {
           Ingresa tus credenciales para acceder a la Intranet Educativa
         </p>
       </div>
+      <Suspense>
+        <LoginForm />
+      </Suspense>
     </div>
   );
 }
