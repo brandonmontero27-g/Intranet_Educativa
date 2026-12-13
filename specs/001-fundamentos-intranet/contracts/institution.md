@@ -51,8 +51,9 @@ FR-INS-003.
 FR-INS-005.
 
 - **Input**: `{ gradeId }`
-- **Validation**: Si tiene historial asociado → solo desactivar; si no tiene historial → eliminación permitida.
-- **Output**: `{ success: true }` o `{ success: false, error: 'HAS_HISTORY' }`.
+- **Validation**: Se verifica el historial de **todas las secciones asociadas** dentro de la transacción. Si alguna sección tiene historial (StudentSectionAssociation, TeacherSectionAssignment, TutoringAssignment), el grado se desactiva (`isActive: false`) preservando todas las secciones. Si ninguna sección tiene historial, se eliminan físicamente las secciones y el grado.
+- **Output**: `{ success: true, data: { operation: 'deactivated' } }` (con historial) o `{ success: true, data: { operation: 'deleted' } }` (sin historial). `{ success: false, error: 'NOT_FOUND' }` si el grado no existe.
+- **Side effects**: Auditoría diferenciada (`institution.deactivate_grade` / `institution.delete_grade`). La verificación de dependencias y la mutación son atómicas.
 - **Auth**: Superadministrador.
 
 ## Sections
@@ -65,6 +66,16 @@ FR-INS-004.
 - **Validation**: Grado existe y pertenece a nivel habilitado; nombre único en el grado.
 - **Output**: `{ success: true, sectionId }` o `{ success: false, error: 'DUPLICATE_SECTION' | 'LEVEL_DISABLED' }`.
 - **Auth**: Superadministrador, Administrador institucional.
+
+### deactivateSection
+
+FR-INS-005.
+
+- **Input**: `{ sectionId }`
+- **Validation**: Se verifica el historial de la sección dentro de la transacción (StudentSectionAssociation, TeacherSectionAssignment, TutoringAssignment). Si tiene historial, se desactiva (`isActive: false`). Si no tiene historial, se elimina físicamente.
+- **Output**: `{ success: true, data: { operation: 'deactivated' } }` (con historial) o `{ success: true, data: { operation: 'deleted' } }` (sin historial). `{ success: false, error: 'NOT_FOUND' }` si la sección no existe.
+- **Side effects**: Auditoría diferenciada (`institution.deactivate_section` / `institution.delete_section`). La verificación de dependencias y la mutación son atómicas.
+- **Auth**: Superadministrador.
 
 ## Academic Periods
 

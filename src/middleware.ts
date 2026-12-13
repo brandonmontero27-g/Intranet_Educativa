@@ -7,6 +7,7 @@ const PUBLIC_PATHS = new Set([
   "/reset-password",
   "/request-reset",
   "/api/init",
+  "/inicializar",
 ]);
 
 function isPublicPath(pathname: string): boolean {

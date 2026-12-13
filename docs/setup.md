@@ -4,24 +4,24 @@
 
 Copiar `.env.example` a `.env` y completar los valores:
 
-| Variable | Propósito | Ejemplo |
-|----------|-----------|---------|
-| `DATABASE_URL` | Conexión de la aplicación (rol `intranet_app`, privilegios restringidos) | `postgresql://intranet_app:<password>@localhost:5432/intranet_educativa` |
-| `DATABASE_URL_MIGRATIONS` | Conexión para migraciones (superusuario `postgres`) | `postgresql://postgres:postgres@localhost:5432/intranet_educativa` |
-| `DATABASE_URL_TEST` | Conexión para pruebas de integración (superusuario, puerto 5433) | `postgresql://postgres:postgres@localhost:5433/intranet_educativa_test` |
-| `SESSION_SECRET` | Secreto para firmar cookies de sesión (mín. 32 caracteres) | — |
-| `INIT_SECRET` | Secreto para inicialización del superadmin | — |
-| `EMAIL_TOKEN_KEY` | Clave AES-256-GCM para cifrar tokens de email (hex, 32 bytes) | — |
-| `RESEND_API_KEY` | API key de Resend para emails transaccionales | — |
-| `BASE_URL` | URL base de la aplicación | `http://localhost:3000` |
+| Variable                  | Propósito                                                                | Ejemplo                                                                  |
+| ------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `DATABASE_URL`            | Conexión de la aplicación (rol `intranet_app`, privilegios restringidos) | `postgresql://intranet_app:<password>@localhost:5432/intranet_educativa` |
+| `DATABASE_URL_MIGRATIONS` | Conexión para migraciones (superusuario `postgres`)                      | `postgresql://postgres:postgres@localhost:5432/intranet_educativa`       |
+| `DATABASE_URL_TEST`       | Conexión para pruebas de integración (superusuario, puerto 5433)         | `postgresql://postgres:postgres@localhost:5433/intranet_educativa_test`  |
+| `SESSION_SECRET`          | Secreto para firmar cookies de sesión (mín. 32 caracteres)               | —                                                                        |
+| `INIT_SECRET`             | Secreto para inicialización del superadmin                               | —                                                                        |
+| `EMAIL_TOKEN_KEY`         | Clave AES-256-GCM para cifrar tokens de email (hex, 32 bytes)            | —                                                                        |
+| `RESEND_API_KEY`          | API key de Resend para emails transaccionales                            | —                                                                        |
+| `BASE_URL`                | URL base de la aplicación                                                | `http://localhost:3000`                                                  |
 
 ## Diferencias entre credenciales
 
-| Rol | Usuario | Propósito | Privilegios |
-|-----|---------|-----------|-------------|
-| **Administrativo** | `postgres` | Crear/eliminar bases de datos, gestionar roles | Superusuario completo |
-| **Migraciones** | `postgres` via `DATABASE_URL_MIGRATIONS` | Ejecutar `prisma migrate deploy`, crear tablas | DDL completo |
-| **Aplicación** | `intranet_app` via `DATABASE_URL` | Operaciones de la aplicación en runtime | SELECT/INSERT/UPDATE/DELETE en tablas de negocio; solo SELECT/INSERT en `audit_logs`; solo SELECT en `_prisma_migrations` |
+| Rol                | Usuario                                  | Propósito                                      | Privilegios                                                                                                               |
+| ------------------ | ---------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Administrativo** | `postgres`                               | Crear/eliminar bases de datos, gestionar roles | Superusuario completo                                                                                                     |
+| **Migraciones**    | `postgres` via `DATABASE_URL_MIGRATIONS` | Ejecutar `prisma migrate deploy`, crear tablas | DDL completo                                                                                                              |
+| **Aplicación**     | `intranet_app` via `DATABASE_URL`        | Operaciones de la aplicación en runtime        | SELECT/INSERT/UPDATE/DELETE en tablas de negocio; solo SELECT/INSERT en `audit_logs`; solo SELECT en `_prisma_migrations` |
 
 ## Procedimiento de instalación
 
@@ -32,6 +32,7 @@ docker compose up -d
 ```
 
 Contenedores:
+
 - `intranet-educativa-db` — desarrollo (127.0.0.1:5432)
 - `intranet-educativa-db-test` — pruebas (127.0.0.1:5433)
 
