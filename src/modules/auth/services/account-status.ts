@@ -59,14 +59,21 @@ export async function deactivateUserAccount(
   try {
     await prisma.$transaction(async (tx) => {
       if (isSuperadmin) {
-        const lockedSuperadmins = await tx.$queryRaw<Array<{ id: string }>>`
+        await tx.$queryRaw`
           SELECT ua.id FROM user_accounts ua
           JOIN user_roles ur ON ur.user_id = ua.id AND ur.revoked_at IS NULL
           JOIN roles r ON r.id = ur.role_id AND r.name = 'superadmin'
           WHERE ua.status = 'active'
           FOR UPDATE OF ua
         `;
-        if (lockedSuperadmins.length <= 1) {
+        const activeSuperadmins = await tx.$queryRaw<Array<{ cnt: bigint }>>`
+          SELECT COUNT(DISTINCT ua.id) as cnt
+          FROM user_accounts ua
+          JOIN user_roles ur ON ur.user_id = ua.id AND ur.revoked_at IS NULL
+          JOIN roles r ON r.id = ur.role_id AND r.name = 'superadmin'
+          WHERE ua.status = 'active'
+        `;
+        if (Number(activeSuperadmins[0]?.cnt ?? 0) <= 1) {
           throw new LastSuperadminLockError();
         }
       }

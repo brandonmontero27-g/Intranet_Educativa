@@ -109,6 +109,21 @@ export async function closeAcademicPeriod(
 
   try {
     const result = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT id FROM academic_periods WHERE id = ${period.id}::uuid FOR UPDATE
+      `;
+
+      const freshPeriod = await tx.academicPeriod.findUnique({
+        where: { id: period.id },
+        select: { status: true, version: true },
+      });
+      if (!freshPeriod || freshPeriod.status !== "active") {
+        throw new Prisma.PrismaClientKnownRequestError("Version conflict", {
+          code: "P2025",
+          clientVersion: "0",
+        });
+      }
+
       const studentResult = await tx.studentSectionAssociation.updateMany({
         where: { academicPeriodId: period.id, endDate: null },
         data: { endDate: now, endReason },
@@ -133,7 +148,7 @@ export async function closeAcademicPeriod(
       });
 
       await tx.academicPeriod.update({
-        where: { id: period.id, version: period.version },
+        where: { id: period.id, version: freshPeriod.version },
         data: {
           status: "closed",
           closedAt: now,

@@ -4,7 +4,8 @@ const { mockFindUnique, mockCreate, mockTx, mockTransaction } = vi.hoisted(
   () => {
     const fn = vi.fn;
     const mockTx = {
-      academicPeriod: { update: fn() },
+      $queryRaw: fn(),
+      academicPeriod: { update: fn(), findUnique: fn() },
       studentSectionAssociation: { updateMany: fn() },
       teacherSectionAssignment: { updateMany: fn() },
       tutoringAssignment: { updateMany: fn() },
@@ -195,6 +196,11 @@ describe("closeAcademicPeriod", () => {
     mockTransaction.mockImplementation(
       async (fn: (tx: typeof mockTx) => Promise<unknown>) => fn(mockTx)
     );
+    mockTx.$queryRaw.mockResolvedValue([]);
+    mockTx.academicPeriod.findUnique.mockResolvedValue({
+      status: "active",
+      version: 2,
+    });
   });
 
   it("closes active period and auto-finalizes associations", async () => {
@@ -229,6 +235,10 @@ describe("closeAcademicPeriod", () => {
   it("auto-finalizes zero associations when none exist", async () => {
     mockFindUnique.mockResolvedValue({
       id: "period-1",
+      status: "active",
+      version: 1,
+    });
+    mockTx.academicPeriod.findUnique.mockResolvedValue({
       status: "active",
       version: 1,
     });
