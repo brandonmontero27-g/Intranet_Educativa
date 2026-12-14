@@ -4,6 +4,7 @@ const NAV_ITEMS = [
   { href: "/dashboard", label: "Inicio" },
   { href: "/institucion", label: "Institución" },
   { href: "/usuarios", label: "Usuarios" },
+  { href: "/periodos", label: "Periodos académicos" },
 ] as const;
 
 export function Sidebar() {
