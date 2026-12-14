@@ -10,6 +10,7 @@ const PUBLIC_PATHS = new Set([
   "/inicializar",
   "/recuperar-acceso",
   "/recuperar-acceso/restablecer",
+  "/activar-cuenta",
 ]);
 
 function isPublicPath(pathname: string): boolean {

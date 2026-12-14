@@ -26,7 +26,8 @@
     "db:roles:post": "tsx scripts/setup-db-roles.ts post",
     "db:roles": "tsx scripts/setup-db-roles.ts all",
     "db:seed": "tsx src/lib/db/seed.ts",
-    "db:studio": "prisma studio --schema=src/prisma/schema.prisma"
+    "db:studio": "prisma studio --schema=src/prisma/schema.prisma",
+    "email:retry": "tsx src/lib/email/retry-worker.ts"
   },
   "prisma": {
     "schema": "src/prisma/schema.prisma",

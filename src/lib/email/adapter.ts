@@ -33,16 +33,27 @@ export class ResendAdapter implements EmailAdapter {
       headers["Idempotency-Key"] = params.idempotencyKey;
     }
 
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        from: process.env.EMAIL_FROM ?? "noreply@example.com",
-        to: params.to,
-        subject: params.subject,
-        html: params.html,
-      }),
-    });
+    let response: Response;
+    try {
+      response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          from: process.env.EMAIL_FROM ?? "noreply@example.com",
+          to: params.to,
+          subject: params.subject,
+          html: params.html,
+        }),
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "TimeoutError") {
+        throw new Error(
+          "Resend API request timed out after 30s (delivery status uncertain)"
+        );
+      }
+      throw error;
+    }
 
     if (!response.ok) {
       const body = await response.text();
