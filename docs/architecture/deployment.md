@@ -85,7 +85,7 @@ Usuario (navegador)
 ## CI/CD
 
 ```
-GitHub (push/PR)
+GitHub (push a 001-fundamentos-intranet)
     │
     ▼
 ┌──────────────────────────────────┐
@@ -95,28 +95,50 @@ GitHub (push/PR)
 │  │  tsc + eslint + prettier   │  │
 │  ├────────────────────────────┤  │
 │  │ unit-tests                 │  │
-│  │  vitest (sin DB)           │  │
+│  │  vitest (426 pruebas)      │  │
 │  ├────────────────────────────┤  │
 │  │ integration-tests          │  │
-│  │  vitest + PostgreSQL 16    │  │
-│  │  (service container)       │  │
+│  │  vitest (247 pruebas)      │  │
+│  │  + PostgreSQL 16 service   │  │
 │  ├────────────────────────────┤  │
 │  │ e2e-tests                  │  │
-│  │  playwright + chromium     │  │
-│  │  + PostgreSQL 16           │  │
+│  │  playwright (63 pruebas)   │  │
+│  │  + PostgreSQL 16 service   │  │
 │  ├────────────────────────────┤  │
 │  │ build                      │  │
-│  │  next build (validation)   │  │
+│  │  next build (validación)   │  │
+│  └────────────────────────────┘  │
+│               │ ✓ 5 jobs pass    │
+│  ┌────────────▼───────────────┐  │
+│  │ deploy                     │  │
+│  │  vercel deploy --prod      │  │
+│  │  concurrency: 1            │  │
+│  │  cancel-in-progress: true  │  │
 │  └────────────────────────────┘  │
 └──────────────┬───────────────────┘
-               │ ✓ All pass
+               │ ✓ Producción
                ▼
 ┌──────────────────────────────────┐
-│     VERCEL (deploy CLI)          │
-│  Trigger: vercel --prod (CLI)    │
-│  Nota: repo privado en Hobby     │
-│  no admite integración GitHub    │
+│     VERCEL (producción)          │
+│  Proyecto: intranet-educativa    │
+│  Build con env vars de prod      │
+│  Sin migraciones automáticas     │
 └──────────────────────────────────┘
+```
+
+### Rollback
+
+Para revertir a un despliegue anterior estable:
+
+1. Acceder a [vercel.com](https://vercel.com) → proyecto `intranet-educativa` → Deployments.
+2. Localizar el despliegue estable anterior.
+3. Hacer clic en los tres puntos (⋮) → **Promote to Production**.
+4. Vercel redirige el tráfico inmediatamente al despliegue seleccionado.
+
+Alternativamente, mediante CLI:
+
+```bash
+vercel promote <DEPLOYMENT_URL> --yes
 ```
 
 ## Estrategia de caché
@@ -131,10 +153,10 @@ GitHub (push/PR)
 
 ## Costos (plan gratuito)
 
-| Servicio        | Límite                                 | Uso estimado |
-| --------------- | -------------------------------------- | ------------ |
-| Vercel Hobby    | 100 GB bandwidth, 100 hrs serverless   | < 5%         |
-| Supabase Free   | 500 MB storage, 2 projects             | < 10%        |
-| Cloudflare Free | Unlimited DNS, 100K workers (no usado) | < 1%         |
-| Resend Free     | 100 emails/día, 3000/mes               | < 20%        |
-| GitHub Actions  | 2000 min/mes                           | < 10%        |
+| Servicio        | Límite                                 | Uso estimado              |
+| --------------- | -------------------------------------- | ------------------------- |
+| Vercel Hobby    | 100 GB bandwidth, 100 hrs serverless   | < 5%                      |
+| Supabase Free   | 500 MB storage, 2 projects             | < 10%                     |
+| Cloudflare Free | Unlimited DNS, 100K workers (no usado) | < 1%                      |
+| Resend Free     | 100 emails/día, 3000/mes               | < 20%                     |
+| GitHub Actions  | 2000 min/mes (privado)                 | ~11% (~7 min × 30 pushes) |
