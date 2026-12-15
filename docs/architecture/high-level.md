@@ -15,9 +15,9 @@ Next.js 15 (App Router), desplegado en infraestructura serverless.
 ┌─────────────────────────────────────────────────────────────────┐
 │                     CLOUDFLARE                                  │
 │  DNS: intranet.sistemainstitucioneducativa.stream               │
-│  HTTPS: certificado automático                                  │
-│  Caché: recursos estáticos versionados (/_next/static/*)        │
-│  Proxy: a Vercel Edge Network                                   │
+│  HTTPS: gestionado por Vercel (Let's Encrypt)                   │
+│  Modo: DNS Only (sin proxy de Cloudflare)                       │
+│  CNAME: → 433007dc...vercel-dns-017.com                         │
 └────────────────────────────┬────────────────────────────────────┘
                              │
                              ▼

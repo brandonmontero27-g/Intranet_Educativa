@@ -11,10 +11,10 @@ Usuario (navegador)
 │          CLOUDFLARE              │
 │  Dominio: intranet.sistema...    │
 │  ┌────────────────────────────┐  │
-│  │ DNS: CNAME → cname.vercel │  │
-│  │ Proxy: activado            │  │
-│  │ SSL: Full (strict)         │  │
-│  │ Cache: estáticos solamente │  │
+│  │ DNS: CNAME → vercel-dns    │  │
+│  │ Proxy: DNS Only (gris)     │  │
+│  │ SSL: gestionado por Vercel │  │
+│  │ Cache: delegado a Vercel   │  │
 │  └────────────────────────────┘  │
 └──────────────┬───────────────────┘
                │
