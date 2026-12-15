@@ -121,7 +121,7 @@ export async function updatePersonDocument(
 
       await logAudit({
         userId: actorUserId,
-        operation: "person.update_document",
+        operation: "person.document_update",
         entityType: "Person",
         entityId: person.id,
         beforeValue: {

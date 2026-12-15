@@ -1014,7 +1014,7 @@ describe("Account lifecycle integration (real PostgreSQL + real audit)", () => {
     expect(updateResult.success).toBe(true);
 
     const audit = await testPrisma.auditLog.findFirst({
-      where: { operation: "person.update_document", entityId: person1.id },
+      where: { operation: "person.document_update", entityId: person1.id },
     });
     expect(audit).not.toBeNull();
     expect(audit!.reason).toBe("Document correction");

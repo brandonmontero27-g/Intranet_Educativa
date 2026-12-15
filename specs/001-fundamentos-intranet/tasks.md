@@ -344,17 +344,17 @@
 ### Audit & Verification
 
 - [X] T110 [P] Implement queryAuditLog service for admin view in src/modules/audit/services/query.ts — per contracts/audit.md: paginated, filtered by entityType/entityId/userId/dateRange/operation; sanitized output; `pageSize` max 200; auth: superadmin, director, admin with explicit permission
-- [ ] T111 Create audit log viewer pages (filterable log list with pagination) in src/app/(dashboard)/auditoria/
-- [ ] T112 Audit transactional integrity verification — review all auditable operations from contracts/audit.md registry (25+ operations) and verify each mutation service calls `audit.log({ ..., tx })` WITHIN the `prisma.$transaction`; verify no mutation bypasses audit; checklist: system.initialize, account.create, account.activate, account.deactivate, account.reactivate, account.password_reset, person.document_update, role.assign, role.revoke, teacher.section_assign, teacher.section_reassign, teacher.section_remove, teacher.status_change, staff.status_change, tutoring.assign, tutoring.reassign, tutoring.remove, parent_link.request, parent_link.review, parent_link.approve, parent_link.reject, parent_link.revoke, student.associate_section, student.reassign_section, student.status_change, institution.update_identity, period.activate, period.close
+- [X] T111 Create audit log viewer pages (filterable log list with pagination) in src/app/(dashboard)/auditoria/
+- [X] T112 Audit transactional integrity verification — review all auditable operations from contracts/audit.md registry (25+ operations) and verify each mutation service calls `audit.log({ ..., tx })` WITHIN the `prisma.$transaction`; verify no mutation bypasses audit; checklist: system.initialize, account.create, account.activate, account.deactivate, account.reactivate, account.password_reset, person.document_update, role.assign, role.revoke, teacher.section_assign, teacher.section_reassign, teacher.section_remove, teacher.status_change, staff.status_change, tutoring.assign, tutoring.reassign, tutoring.remove, parent_link.request, parent_link.review, parent_link.approve, parent_link.reject, parent_link.revoke, student.associate_section, student.reassign_section, student.status_change, institution.update_identity, period.activate, period.close
 
 ### Quality & Security
 
-- [ ] T113 [P] Responsive design pass (360px+ per plan.md) and accessibility review (WCAG 2.1 AA reference per Constitution VII) across all pages
-- [ ] T114 [P] Security hardening: CSP headers, CORS configuration, rate limiting review, input sanitization audit per Constitution III and research.md OWASP analysis
+- [X] T113 [P] Responsive design pass (360px+ per plan.md) and accessibility review (WCAG 2.1 AA reference per Constitution VII) across all pages
+- [X] T114 [P] Security hardening: CSP headers, CORS configuration, rate limiting review, input sanitization audit per Constitution III and research.md OWASP analysis
 
 ### End-to-End Validation
 
-- [ ] T115 E2E: quickstart.md 10 validation scenarios in tests/e2e/quickstart.spec.ts — end-to-end: superadmin init → institution setup → user creation → authentication → authorization → student/teacher/parent management → parent portal access; covers all 10 scenarios from quickstart.md sequentially
+- [X] T115 E2E: quickstart.md 10 validation scenarios in tests/e2e/quickstart.spec.ts — end-to-end: superadmin init → institution setup → user creation → authentication → authorization → student/teacher/parent management → parent portal access; covers all 10 scenarios from quickstart.md sequentially
 - [ ] T116 Performance validation per NFR-006 and SC-010 — measure and verify: < 200ms p95 for read operations, < 500ms p95 for write operations; identify and address bottlenecks; document methodology and baseline metrics
 
 ### Pending Decisions (non-blocking for v1 — must be resolved before production)
@@ -362,7 +362,7 @@
 - [ ] T117 Resolve pending decision: audit retention policy per contracts/audit.md Retención section — requires legal review (Ley 29733, normativa educativa peruana); determine archival/partitioning strategy; records are immutable (never deleted); **blocks**: production deployment, not v1 development
 - [ ] T118 Resolve pending decisions PEN-001 through PEN-005 per spec.md — PEN-001: StudentProfile.gender configurable catalog; PEN-002: document validation rules per type; PEN-003: permisos específicos por rol para módulos futuros (spec.md §PEN-003); PEN-004: múltiples tutores por grupo de tutoría — default v1: máximo uno vigente por grupo y periodo (spec.md §PEN-004); PEN-005: asignación institucional de personal administrativo a niveles/áreas (spec.md §PEN-005); each PEN requires institutional confirmation — MUST NOT be resolved unilaterally during implementation; **blocks**: none (defaults/optionality already in place for v1)
 - [ ] T119 Verify on_leave operational permissions per `data-model.md` Teacher/Staff status machine — define exactly which permissions are restricted during `on_leave` status (profile retains account access but operational permissions limited); ensure canPerform (T069) handles this status correctly; **blocks**: implementation of on_leave-specific permission restrictions MUST NOT proceed until an institutional policy for `on_leave` is approved; default for v1: canPerform treats `on_leave` as a valid active-like state (account access preserved, no operational restrictions) until policy is defined
-- [ ] T120 Establish performance validation methodology and benchmarking per plan.md Performance Goals — define measurement approach (load testing tool, test data volume, scenarios), establish baselines, document acceptable thresholds per NFR-006 and SC-010; **blocks**: T116 (performance validation execution)
+- [X] T120 Establish performance validation methodology and benchmarking per plan.md Performance Goals — define measurement approach (load testing tool, test data volume, scenarios), establish baselines, document acceptable thresholds per NFR-006 and SC-010; **blocks**: T116 (performance validation execution)
 
 ---
 
