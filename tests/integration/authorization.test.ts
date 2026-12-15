@@ -388,8 +388,8 @@ describe("canPerform — multi-role grantingRole selection integration", () => {
     });
     const perm = await prisma.permission.create({
       data: {
-        code: "students:view",
-        description: "Ver estudiantes",
+        code: "students:read-profile",
+        description: "Ver expediente completo de estudiante",
         module: "students",
       },
     });
@@ -422,7 +422,7 @@ describe("canPerform — multi-role grantingRole selection integration", () => {
       data: { personId, institutionId },
     });
 
-    const result = await canPerform(userId, "students:view");
+    const result = await canPerform(userId, "students:read-profile");
     expect(result.allowed).toBe(true);
     expect(result.grantingRole).toBe("padre");
   });

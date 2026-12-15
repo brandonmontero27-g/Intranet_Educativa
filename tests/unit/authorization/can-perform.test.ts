@@ -224,14 +224,14 @@ describe("canPerform — grantingRole selection (highest-detail priority)", () =
   it("selects estudiante (detail=6) over padre (detail=5) when both match", async () => {
     mockFindUnique.mockResolvedValue(
       makeUser([
-        { name: "padre", permissions: ["students:view"] },
-        { name: "estudiante", permissions: ["students:view"] },
+        { name: "padre", permissions: ["students:read-profile"] },
+        { name: "estudiante", permissions: ["students:read-profile"] },
       ])
     );
     mockParentFindMany.mockResolvedValue([{ id: "parent-1" }]);
     mockStudentFindMany.mockResolvedValue([{ status: "active" }]);
 
-    const result = await canPerform("user-1", "students:view");
+    const result = await canPerform("user-1", "students:read-profile");
     expect(result.allowed).toBe(true);
     expect(result.grantingRole).toBe("estudiante");
   });
@@ -328,13 +328,13 @@ describe("canPerform — contextual access checks", () => {
 
   it("denies padre contextual access to unauthorized student", async () => {
     mockFindUnique.mockResolvedValue(
-      makeUser([{ name: "padre", permissions: ["students:view"] }])
+      makeUser([{ name: "padre", permissions: ["students:read-profile"] }])
     );
     mockParentFindMany.mockResolvedValue([{ id: "parent-1" }]);
     mockParentFindFirst.mockResolvedValue({ id: "parent-1" });
     mockParentLinkFindFirst.mockResolvedValue(null);
 
-    const result = await canPerform("user-1", "students:view", {
+    const result = await canPerform("user-1", "students:read-profile", {
       studentId: "student-99",
     });
     expect(result.allowed).toBe(false);
@@ -342,13 +342,13 @@ describe("canPerform — contextual access checks", () => {
 
   it("allows padre contextual access to authorized student", async () => {
     mockFindUnique.mockResolvedValue(
-      makeUser([{ name: "padre", permissions: ["students:view"] }])
+      makeUser([{ name: "padre", permissions: ["students:read-profile"] }])
     );
     mockParentFindMany.mockResolvedValue([{ id: "parent-1" }]);
     mockParentFindFirst.mockResolvedValue({ id: "parent-1" });
     mockParentLinkFindFirst.mockResolvedValue({ id: "link-1" });
 
-    const result = await canPerform("user-1", "students:view", {
+    const result = await canPerform("user-1", "students:read-profile", {
       studentId: "student-1",
     });
     expect(result.allowed).toBe(true);

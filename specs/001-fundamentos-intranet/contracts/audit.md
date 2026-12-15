@@ -56,6 +56,8 @@ Referencia completa de operaciones auditables (FR-SEG-001):
 | parent_link.approve | parents | FR-APO-003 |
 | parent_link.reject | parents | FR-APO-003 |
 | parent_link.revoke | parents | FR-APO-008 |
+| student.create | students | FR-EST-001 |
+| student.update | students | FR-EST-001 |
 | student.associate_section | students | FR-EST-004 |
 | student.reassign_section | students | FR-EST-007 |
 | student.status_change | students | FR-EST-005 |
