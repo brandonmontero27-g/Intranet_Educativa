@@ -92,6 +92,7 @@ jobs:
         run: npx vitest run --config vitest.integration.config.ts --reporter=verbose
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
+          DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
           SESSION_SECRET: ci-test-session-secret-at-least-32-chars
           INIT_SECRET: ci-test-init-secret
           EMAIL_TOKEN_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
@@ -149,6 +150,7 @@ jobs:
         run: npx playwright test
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
+          DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
           SESSION_SECRET: ci-test-session-secret-at-least-32-chars
           INIT_SECRET: ci-test-init-secret
           EMAIL_TOKEN_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef

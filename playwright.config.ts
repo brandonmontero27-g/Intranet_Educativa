@@ -68,8 +68,7 @@ export default defineConfig({
     url: E2E_BASE_URL,
     reuseExistingServer: !process.env.CI,
     env: {
-      DATABASE_URL:
-        process.env.DATABASE_URL_TEST ?? process.env.DATABASE_URL ?? "",
+      DATABASE_URL: process.env.DATABASE_URL_TEST ?? "",
     },
   },
 });
