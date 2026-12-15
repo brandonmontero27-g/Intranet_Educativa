@@ -1,0 +1,90 @@
+name: Vercel Diagnostic
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    name: Diagnose Vercel Access
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Check credential format
+        run: |
+          echo "=== Credential format ==="
+          echo "VERCEL_ORG_ID prefix: ${VERCEL_ORG_ID:0:5}"
+          echo "VERCEL_ORG_ID length: ${#VERCEL_ORG_ID}"
+          echo "VERCEL_PROJECT_ID prefix: ${VERCEL_PROJECT_ID:0:4}"
+          echo "VERCEL_PROJECT_ID length: ${#VERCEL_PROJECT_ID}"
+          echo "VERCEL_TOKEN prefix: ${VERCEL_TOKEN:0:4}"
+          echo "VERCEL_TOKEN length: ${#VERCEL_TOKEN}"
+
+      - name: "API Test 1: Token validity (GET /v2/user)"
+        run: |
+          TMPFILE=$(mktemp)
+          HTTP_CODE=$(curl -s -o "$TMPFILE" -w "%{http_code}" \
+            -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v2/user")
+          echo "Token validity: HTTP $HTTP_CODE"
+          grep -o '"code":"[^"]*"' "$TMPFILE" 2>/dev/null | head -1 || true
+          rm -f "$TMPFILE"
+
+      - name: "API Test 2: Project access WITH teamId"
+        run: |
+          TMPFILE=$(mktemp)
+          HTTP_CODE=$(curl -s -o "$TMPFILE" -w "%{http_code}" \
+            -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID")
+          echo "Project (with teamId): HTTP $HTTP_CODE"
+          grep -o '"code":"[^"]*"' "$TMPFILE" 2>/dev/null | head -1 || true
+          rm -f "$TMPFILE"
+
+      - name: "API Test 3: Project access WITHOUT teamId"
+        run: |
+          TMPFILE=$(mktemp)
+          HTTP_CODE=$(curl -s -o "$TMPFILE" -w "%{http_code}" \
+            -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID")
+          echo "Project (without teamId): HTTP $HTTP_CODE"
+          grep -o '"code":"[^"]*"' "$TMPFILE" 2>/dev/null | head -1 || true
+          rm -f "$TMPFILE"
+
+      - name: "CLI Test: Install Vercel CLI"
+        run: npm install -g vercel@54.21.1
+
+      - name: "CLI Test: vercel whoami"
+        run: vercel whoami 2>&1 || echo "::warning::vercel whoami failed"
+
+      - name: "CLI Test: vercel pull (without checkout)"
+        run: |
+          mkdir -p /tmp/vercel-test
+          cd /tmp/vercel-test
+          vercel pull --yes --environment=production 2>&1 || echo "::warning::vercel pull failed"
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "=== Interpretation guide ==="
+          echo "Token validity (Test 1):"
+          echo "  200 = valid full/team token"
+          echo "  403 = valid project-scoped token (expected: denies user-level resource)"
+          echo "  401 = invalid or expired token"
+          echo ""
+          echo "Project with teamId (Test 2):"
+          echo "  200 = project accessible via team"
+          echo "  403 = token cannot access team-level resource"
+          echo "  404 = project/team ID mismatch"
+          echo ""
+          echo "Project without teamId (Test 3):"
+          echo "  200 = project accessible (token infers team)"
+          echo "  403 = token cannot access project"
+          echo "  404 = project ID incorrect"
+          echo ""
+          echo "Diagnosis:"
+          echo "  Test1=403, Test2=403, Test3=200 → project-scoped token conflict with VERCEL_ORG_ID"
+          echo "  Test1=401, Test2=401, Test3=401 → token invalid"
+          echo "  Test1=200, Test2=404, Test3=404 → wrong project/org IDs"
+          echo "  Test1=200, Test2=200, Test3=200 → credentials OK, CLI issue"
