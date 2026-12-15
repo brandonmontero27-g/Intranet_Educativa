@@ -1,0 +1,82 @@
+# Arquitectura de alto nivel — Intranet Educativa
+
+## Visión general
+
+Sistema de gestión académica construido como aplicación web monolítica con
+Next.js 15 (App Router), desplegado en infraestructura serverless.
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        CLIENTES                                 │
+│  Navegador (Desktop/Móvil) → HTTPS → Cloudflare CDN/DNS        │
+└────────────────────────────┬────────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     CLOUDFLARE                                  │
+│  DNS: intranet.sistemainstitucioneducativa.stream               │
+│  HTTPS: certificado automático                                  │
+│  Caché: recursos estáticos versionados (/_next/static/*)        │
+│  Proxy: a Vercel Edge Network                                   │
+└────────────────────────────┬────────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      VERCEL                                     │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐  │
+│  │ Edge Network │→ │  Middleware   │→ │  Serverless Functions │  │
+│  │  (CDN/TLS)   │  │ (auth gate)  │  │  (Next.js App Router) │  │
+│  └──────────────┘  └──────────────┘  └───────────┬──────────┘  │
+│                                                   │             │
+│  Funciones serverless:                            │             │
+│  - Server Components (SSR)                        │             │
+│  - Server Actions (mutaciones)                    │             │
+│  - API Routes (/api/init, /api/webhooks)          │             │
+└───────────────────────────────────────┬───────────┘─────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                       NEON                                      │
+│  PostgreSQL 16 (serverless)                                     │
+│  ┌────────────┐  ┌──────────────┐                               │
+│  │  Pooled     │  │  Direct       │                              │
+│  │  Connection │  │  Connection   │                              │
+│  │  (app)      │  │  (migrations) │                              │
+│  └────────────┘  └──────────────┘                               │
+│                                                                 │
+│  Características:                                               │
+│  - Roles restringidos (intranet_app: sin DELETE en audit_logs)  │
+│  - Triggers de inmutabilidad de auditoría                       │
+│  - Índices únicos parciales                                     │
+│  - Bloqueos consultivos (advisory locks)                        │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+## Servicios externos
+
+| Servicio | Propósito | Plan |
+|----------|-----------|------|
+| Vercel | Hosting serverless | Hobby (gratis) |
+| Neon | PostgreSQL administrado | Free Tier |
+| Cloudflare | DNS, CDN, HTTPS | Free |
+| Resend | Email transaccional | Free (100/día) |
+| GitHub Actions | CI/CD | Free (2000 min/mes) |
+
+## Modelo de identidad
+
+```
+Person (1) ──→ (N) InstitutionalProfile ──→ (0..1) UserAccount
+                   │
+                   ├── StudentProfile
+                   ├── TeacherProfile
+                   ├── AdminStaffProfile
+                   └── ParentProfile
+```
+
+## Flujo de autorización
+
+```
+Request → Middleware (sesión) → Server Action → protectedAction
+  → Zod validation → canPerform(session, permission, context)
+    → Profile status gate → Role permissions → ¿ALLOW/DENY?
+```
