@@ -30,7 +30,7 @@ test.beforeAll(async () => {
   expect(dbInfo[0]!.current_database).toBe(EXPECTED_DB_NAME);
 
   execSync("npx prisma migrate deploy", {
-    env: { ...process.env, DATABASE_URL: TEST_DB_URL },
+    env: { ...process.env, DATABASE_URL: TEST_DB_URL, DIRECT_URL: TEST_DB_URL },
     stdio: "pipe",
   });
 
@@ -44,7 +44,7 @@ test.beforeAll(async () => {
   }
 
   execSync("npx prisma db seed", {
-    env: { ...process.env, DATABASE_URL: TEST_DB_URL },
+    env: { ...process.env, DATABASE_URL: TEST_DB_URL, DIRECT_URL: TEST_DB_URL },
     stdio: "pipe",
   });
 });

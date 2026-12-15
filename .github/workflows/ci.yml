@@ -56,6 +56,10 @@ jobs:
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
     services:
       postgres:
         image: postgres:16
@@ -84,15 +88,10 @@ jobs:
 
       - name: Run migrations on test database
         run: npx prisma migrate deploy
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
-          DIRECT_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
 
       - name: Run integration tests
         run: npx vitest run --config vitest.integration.config.ts --reporter=verbose
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
-          DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
           SESSION_SECRET: ci-test-session-secret-at-least-32-chars
           INIT_SECRET: ci-test-init-secret
           EMAIL_TOKEN_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
@@ -101,6 +100,10 @@ jobs:
   e2e-tests:
     name: E2E Tests (Playwright)
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
     services:
       postgres:
         image: postgres:16
@@ -129,9 +132,6 @@ jobs:
 
       - name: Run migrations
         run: npx prisma migrate deploy
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
-          DIRECT_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
@@ -139,8 +139,6 @@ jobs:
       - name: Build application
         run: npm run build
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
-          DIRECT_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
           SESSION_SECRET: ci-test-session-secret-at-least-32-chars
           INIT_SECRET: ci-test-init-secret
           EMAIL_TOKEN_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
@@ -149,8 +147,6 @@ jobs:
       - name: Run E2E tests
         run: npx playwright test
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
-          DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5433/intranet_educativa_test
           SESSION_SECRET: ci-test-session-secret-at-least-32-chars
           INIT_SECRET: ci-test-init-secret
           EMAIL_TOKEN_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef

@@ -48,7 +48,7 @@ export default async function globalSetup() {
     }
 
     execSync("npx prisma migrate deploy", {
-      env: { ...process.env, DATABASE_URL: dbUrl },
+      env: { ...process.env, DATABASE_URL: dbUrl, DIRECT_URL: dbUrl },
       stdio: "pipe",
     });
 
@@ -62,7 +62,7 @@ export default async function globalSetup() {
     }
 
     execSync("npx prisma db seed", {
-      env: { ...process.env, DATABASE_URL: dbUrl },
+      env: { ...process.env, DATABASE_URL: dbUrl, DIRECT_URL: dbUrl },
       stdio: "pipe",
     });
   } finally {

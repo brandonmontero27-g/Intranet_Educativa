@@ -69,6 +69,7 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     env: {
       DATABASE_URL: process.env.DATABASE_URL_TEST ?? "",
+      DIRECT_URL: process.env.DATABASE_URL_TEST ?? "",
     },
   },
 });

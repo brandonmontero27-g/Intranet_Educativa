@@ -20,7 +20,11 @@ export function getTestPrisma(): PrismaClient {
 
 export async function setupTestDatabase(): Promise<void> {
   execSync("npx prisma migrate deploy", {
-    env: { ...process.env, DATABASE_URL: TEST_DATABASE_URL },
+    env: {
+      ...process.env,
+      DATABASE_URL: TEST_DATABASE_URL,
+      DIRECT_URL: TEST_DATABASE_URL,
+    },
     stdio: "pipe",
   });
 }

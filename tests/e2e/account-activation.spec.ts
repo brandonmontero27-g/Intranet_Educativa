@@ -22,7 +22,7 @@ test.beforeAll(async () => {
   prisma = new PrismaClient({ datasourceUrl: TEST_DB_URL });
 
   execSync("npx prisma migrate deploy", {
-    env: { ...process.env, DATABASE_URL: TEST_DB_URL },
+    env: { ...process.env, DATABASE_URL: TEST_DB_URL, DIRECT_URL: TEST_DB_URL },
     stdio: "pipe",
   });
 
@@ -36,7 +36,7 @@ test.beforeAll(async () => {
   }
 
   execSync("npx prisma db seed", {
-    env: { ...process.env, DATABASE_URL: TEST_DB_URL },
+    env: { ...process.env, DATABASE_URL: TEST_DB_URL, DIRECT_URL: TEST_DB_URL },
     stdio: "pipe",
   });
 });
