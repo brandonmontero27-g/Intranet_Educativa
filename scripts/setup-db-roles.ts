@@ -8,7 +8,7 @@
  *
  * Uso:
  *   npx tsx scripts/setup-db-roles.ts pre    — Crear rol y CONNECT (antes de migrate)
- *   npx tsx scripts/setup-db-roles.ts post   — Privilegios sobre tablas (después de migrate)
+ *   npx tsx scripts/setup-db-roles.ts post   — Privilegios + RLS policies (después de migrate)
  *   npx tsx scripts/setup-db-roles.ts all    — Ambas fases (por defecto)
  *
  * Requisitos:
@@ -16,15 +16,58 @@
  *   - DATABASE_URL con la contraseña del rol de aplicación
  *   - prisma generate ejecutado previamente
  *
+ * Seguridad:
+ *   - RLS permanece habilitado en todas las tablas
+ *   - Políticas permisivas permiten acceso al rol intranet_app
+ *   - audit_logs: solo SELECT + INSERT (UPDATE/DELETE denegados por RLS, GRANT y trigger)
+ *   - _prisma_migrations: solo SELECT
+ *   - Las políticas RLS no sustituyen la autorización contextual de canPerform;
+ *     son una capa de defensa a nivel base de datos, no aislamiento entre usuarios
+ *   - El trigger prevent_audit_log_modification protege audit_logs para todos los
+ *     usuarios incluido el owner; sin embargo, un administrador con privilegios
+ *     suficientes podría modificar o eliminar el trigger
+ *
  * Notas Supabase:
  *   - Usar session mode pooler (puerto 5432) en DATABASE_URL_MIGRATIONS
- *   - CREATE ROLE puede estar restringido; el script maneja el error
- *   - RLS se desactiva en las tablas de la aplicación (usamos canPerform)
+ *   - CREATE ROLE puede estar restringido en proveedores administrados
+ *   - Si CREATE ROLE falla, el script se detiene con error; no se usa postgres
+ *     como alternativa permanente para el runtime de la aplicación
  */
 
 import { PrismaClient, Prisma } from "@prisma/client";
 
 const ROLE_NAME = "intranet_app";
+
+const APP_TABLES = [
+  "institutions",
+  "education_levels",
+  "grades",
+  "sections",
+  "academic_periods",
+  "sub_periods",
+  "persons",
+  "user_accounts",
+  "sessions",
+  "password_reset_tokens",
+  "login_attempts",
+  "roles",
+  "permissions",
+  "role_permissions",
+  "user_roles",
+  "student_profiles",
+  "student_section_associations",
+  "student_state_transitions",
+  "teacher_profiles",
+  "teacher_section_assignments",
+  "staff_profiles",
+  "parent_profiles",
+  "parent_student_links",
+  "tutoring_assignments",
+  "email_deliveries",
+] as const;
+
+const AUDIT_TABLE = "audit_logs";
+const MIGRATIONS_TABLE = "_prisma_migrations";
 
 function getMigrationUrl(): string {
   const url = process.env.DATABASE_URL_MIGRATIONS;
@@ -52,7 +95,10 @@ function getAppRolePassword(): string {
   return password;
 }
 
-async function phasePre(prisma: PrismaClient, password: string): Promise<void> {
+async function phasePre(
+  prisma: PrismaClient,
+  password: string
+): Promise<void> {
   console.log("=== Fase PRE-MIGRACIÓN ===");
 
   const escapedPw = password.replace(/'/g, "''");
@@ -65,26 +111,61 @@ async function phasePre(prisma: PrismaClient, password: string): Promise<void> {
   if (!roleCheck[0]!.exists) {
     try {
       await prisma.$executeRawUnsafe(
-        `CREATE ROLE ${ROLE_NAME} WITH LOGIN PASSWORD '${escapedPw}'`
+        `CREATE ROLE ${ROLE_NAME} WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB NOREPLICATION PASSWORD '${escapedPw}'`
       );
-      console.log(`  ✓ Rol "${ROLE_NAME}" creado.`);
-    } catch (err) {
-      console.warn(
-        `  ⚠ No se pudo crear el rol "${ROLE_NAME}" (puede estar restringido en proveedores administrados).`
+      console.log(`  ✓ Rol "${ROLE_NAME}" creado (LOGIN, sin privilegios administrativos).`);
+    } catch {
+      console.error(
+        `  ✗ No se pudo crear el rol "${ROLE_NAME}".`
       );
-      console.warn(
-        `    En Supabase: la aplicación usará el usuario postgres del proyecto.`
+      console.error(
+        "    CREATE ROLE está restringido en este proveedor."
       );
-      console.warn(
-        `    Los REVOKE de auditoría se aplicarán igualmente en la fase POST.`
+      console.error(
+        "    BLOQUEADO: No se puede continuar sin el rol restringido."
       );
-      return;
+      console.error(
+        "    Alternativa: crear el rol manualmente desde Supabase Dashboard"
+      );
+      console.error(
+        "    (Database → Roles) o solicitar al soporte del proveedor."
+      );
+      throw new Error(
+        `CREATE ROLE ${ROLE_NAME} falló. El script requiere un rol restringido; ` +
+          "no se usa postgres como alternativa permanente para el runtime."
+      );
     }
   } else {
     await prisma.$executeRawUnsafe(
-      `ALTER ROLE ${ROLE_NAME} WITH PASSWORD '${escapedPw}'`
+      `ALTER ROLE ${ROLE_NAME} WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB NOREPLICATION PASSWORD '${escapedPw}'`
     );
-    console.log(`  ✓ Rol "${ROLE_NAME}" ya existe — contraseña sincronizada.`);
+    console.log(
+      `  ✓ Rol "${ROLE_NAME}" ya existe — atributos y contraseña sincronizados.`
+    );
+  }
+
+  const attrs: Array<{
+    rolsuper: boolean;
+    rolcreaterole: boolean;
+    rolcreatedb: boolean;
+    rolcanlogin: boolean;
+    rolreplication: boolean;
+    rolbypassrls: boolean;
+  }> = await prisma.$queryRawUnsafe(
+    `SELECT rolsuper, rolcreaterole, rolcreatedb, rolcanlogin, rolreplication, rolbypassrls FROM pg_roles WHERE rolname = $1`,
+    ROLE_NAME
+  );
+  if (attrs.length > 0) {
+    const a = attrs[0]!;
+    console.log(
+      `  Atributos: LOGIN=${a.rolcanlogin} SUPERUSER=${a.rolsuper} BYPASSRLS=${a.rolbypassrls} ` +
+        `CREATEROLE=${a.rolcreaterole} CREATEDB=${a.rolcreatedb} REPLICATION=${a.rolreplication}`
+    );
+    if (a.rolsuper || a.rolbypassrls || a.rolcreaterole) {
+      throw new Error(
+        `El rol "${ROLE_NAME}" tiene privilegios excesivos. Corregir manualmente.`
+      );
+    }
   }
 
   try {
@@ -103,93 +184,119 @@ async function phasePre(prisma: PrismaClient, password: string): Promise<void> {
   }
 }
 
-async function disableRlsOnAppTables(prisma: PrismaClient): Promise<void> {
-  console.log("=== Desactivar RLS en tablas de la aplicación ===");
-  console.log(
-    "  (La aplicación usa canPerform para autorización, no RLS de PostgreSQL)"
-  );
+async function ensureRlsEnabled(prisma: PrismaClient): Promise<void> {
+  console.log("=== Verificar RLS habilitado ===");
 
-  const tables: Array<{ tablename: string }> = await prisma.$queryRawUnsafe(
-    `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename != '_prisma_migrations'`
-  );
-
-  for (const { tablename } of tables) {
+  const allTables = [...APP_TABLES, AUDIT_TABLE, MIGRATIONS_TABLE];
+  for (const table of allTables) {
     try {
       await prisma.$executeRawUnsafe(
-        `ALTER TABLE "public"."${tablename}" DISABLE ROW LEVEL SECURITY`
+        `ALTER TABLE "public"."${table}" ENABLE ROW LEVEL SECURITY`
       );
     } catch {
-      // Puede fallar si la tabla no tiene RLS; ignorar
+      // Table may not exist yet in pre phase; ignore
     }
   }
-  console.log(`  ✓ RLS desactivado en ${tables.length} tablas.`);
+
+  const rlsCheck: Array<{ relname: string; rls: boolean }> =
+    await prisma.$queryRawUnsafe(
+      `SELECT c.relname, c.relrowsecurity as rls
+       FROM pg_class c JOIN pg_namespace n ON c.relnamespace = n.oid
+       WHERE n.nspname = 'public' AND c.relkind = 'r'
+       ORDER BY c.relname`
+    );
+
+  let allEnabled = true;
+  for (const row of rlsCheck) {
+    if (!row.rls) {
+      console.warn(`  ⚠ RLS deshabilitado en: ${row.relname}`);
+      allEnabled = false;
+    }
+  }
+
+  if (allEnabled) {
+    console.log(`  ✓ RLS habilitado en las ${rlsCheck.length} tablas.`);
+  }
+}
+
+async function createRlsPolicies(prisma: PrismaClient): Promise<void> {
+  console.log("=== Crear políticas RLS para intranet_app ===");
+  console.log(
+    "  (Políticas permisivas: canPerform gestiona la autorización contextual)"
+  );
+  console.log(
+    "  (Estas políticas NO proporcionan aislamiento entre usuarios finales)"
+  );
+
+  for (const table of APP_TABLES) {
+    await prisma.$executeRawUnsafe(
+      `DROP POLICY IF EXISTS intranet_app_access ON "public"."${table}"`
+    );
+    await prisma.$executeRawUnsafe(
+      `CREATE POLICY intranet_app_access ON "public"."${table}" FOR ALL TO ${ROLE_NAME} USING (true) WITH CHECK (true)`
+    );
+  }
+  console.log(`  ✓ Políticas ALL en ${APP_TABLES.length} tablas de la aplicación.`);
+
+  await prisma.$executeRawUnsafe(
+    `DROP POLICY IF EXISTS intranet_app_access ON "public"."${AUDIT_TABLE}"`
+  );
+  await prisma.$executeRawUnsafe(
+    `DROP POLICY IF EXISTS intranet_app_audit_select ON "public"."${AUDIT_TABLE}"`
+  );
+  await prisma.$executeRawUnsafe(
+    `DROP POLICY IF EXISTS intranet_app_audit_insert ON "public"."${AUDIT_TABLE}"`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE POLICY intranet_app_audit_select ON "public"."${AUDIT_TABLE}" FOR SELECT TO ${ROLE_NAME} USING (true)`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE POLICY intranet_app_audit_insert ON "public"."${AUDIT_TABLE}" FOR INSERT TO ${ROLE_NAME} WITH CHECK (true)`
+  );
+  console.log("  ✓ Políticas SELECT + INSERT en audit_logs (sin UPDATE/DELETE).");
+
+  await prisma.$executeRawUnsafe(
+    `DROP POLICY IF EXISTS intranet_app_access ON "public"."${MIGRATIONS_TABLE}"`
+  );
+  await prisma.$executeRawUnsafe(
+    `DROP POLICY IF EXISTS intranet_app_migrations_read ON "public"."${MIGRATIONS_TABLE}"`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE POLICY intranet_app_migrations_read ON "public"."${MIGRATIONS_TABLE}" FOR SELECT TO ${ROLE_NAME} USING (true)`
+  );
+  console.log("  ✓ Política SELECT en _prisma_migrations.");
 }
 
 async function phasePost(prisma: PrismaClient): Promise<void> {
   console.log("=== Fase POST-MIGRACIÓN ===");
 
-  try {
-    await prisma.$executeRawUnsafe(
-      `GRANT USAGE ON SCHEMA public TO ${ROLE_NAME}`
-    );
-    console.log("  ✓ USAGE en schema public concedido.");
-  } catch {
-    console.warn(
-      `  ⚠ GRANT USAGE falló (el rol "${ROLE_NAME}" puede no existir en este proveedor). Continuando con REVOKE de auditoría.`
-    );
-  }
+  await prisma.$executeRawUnsafe(
+    `GRANT USAGE ON SCHEMA public TO ${ROLE_NAME}`
+  );
+  console.log("  ✓ USAGE en schema public concedido.");
 
-  try {
-    await prisma.$executeRawUnsafe(
-      `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${ROLE_NAME}`
-    );
-    console.log("  ✓ CRUD concedido en todas las tablas existentes.");
+  await prisma.$executeRawUnsafe(
+    `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${ROLE_NAME}`
+  );
+  console.log("  ✓ CRUD concedido en todas las tablas existentes.");
 
-    await prisma.$executeRawUnsafe(
-      `GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${ROLE_NAME}`
-    );
-    console.log("  ✓ Uso de secuencias concedido.");
+  await prisma.$executeRawUnsafe(
+    `GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${ROLE_NAME}`
+  );
+  console.log("  ✓ Uso de secuencias concedido.");
 
-    await prisma.$executeRawUnsafe(
-      `ALTER DEFAULT PRIVILEGES IN SCHEMA public
-       GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ${ROLE_NAME}`
-    );
-    console.log(
-      "  ✓ Privilegios por defecto para tablas futuras configurados."
-    );
+  await prisma.$executeRawUnsafe(
+    `REVOKE UPDATE, DELETE, TRUNCATE ON ${AUDIT_TABLE} FROM ${ROLE_NAME}`
+  );
+  console.log("  ✓ REVOKE UPDATE/DELETE/TRUNCATE en audit_logs.");
 
-    await prisma.$executeRawUnsafe(
-      `ALTER DEFAULT PRIVILEGES IN SCHEMA public
-       GRANT USAGE, SELECT ON SEQUENCES TO ${ROLE_NAME}`
-    );
-    console.log(
-      "  ✓ Privilegios por defecto para secuencias futuras configurados."
-    );
+  await prisma.$executeRawUnsafe(
+    `REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON ${MIGRATIONS_TABLE} FROM ${ROLE_NAME}`
+  );
+  console.log("  ✓ REVOKE INSERT/UPDATE/DELETE/TRUNCATE en _prisma_migrations.");
 
-    await prisma.$executeRawUnsafe(
-      `REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM ${ROLE_NAME}`
-    );
-    console.log("  ✓ REVOKE UPDATE/DELETE/TRUNCATE en audit_logs aplicado.");
-
-    await prisma.$executeRawUnsafe(
-      `REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON _prisma_migrations FROM ${ROLE_NAME}`
-    );
-    console.log(
-      "  ✓ REVOKE INSERT/UPDATE/DELETE/TRUNCATE en _prisma_migrations aplicado."
-    );
-  } catch {
-    console.warn(
-      `  ⚠ Algunos GRANT/REVOKE fallaron (el rol "${ROLE_NAME}" puede no existir).`
-    );
-    console.warn(
-      "    En Supabase: el usuario postgres del proyecto ya tiene acceso completo."
-    );
-    console.warn(
-      "    La inmutabilidad de auditoría se garantiza por el trigger prevent_audit_log_modification."
-    );
-  }
-
-  await disableRlsOnAppTables(prisma);
+  await ensureRlsEnabled(prisma);
+  await createRlsPolicies(prisma);
 }
 
 async function main(): Promise<void> {
