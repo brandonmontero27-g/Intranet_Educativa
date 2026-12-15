@@ -1,4 +1,35 @@
 import { test, expect } from "@playwright/test";
+import { PrismaClient } from "@prisma/client";
+import { execSync } from "child_process";
+
+const TEST_DB_URL = process.env.DATABASE_URL_TEST;
+let prisma: PrismaClient;
+
+test.beforeAll(async () => {
+  if (!TEST_DB_URL) {
+    throw new Error("DATABASE_URL_TEST not set");
+  }
+
+  prisma = new PrismaClient({ datasourceUrl: TEST_DB_URL });
+
+  const tables = await prisma.$queryRaw<{ tablename: string }[]>`
+    SELECT tablename FROM pg_tables
+    WHERE schemaname = 'public' AND tablename != '_prisma_migrations'
+  `;
+  if (tables.length > 0) {
+    const names = tables.map((t) => `"${t.tablename}"`).join(", ");
+    await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${names} CASCADE`);
+  }
+
+  execSync("npx prisma db seed", {
+    env: { ...process.env, DATABASE_URL: TEST_DB_URL, DIRECT_URL: TEST_DB_URL },
+    stdio: "pipe",
+  });
+});
+
+test.afterAll(async () => {
+  await prisma?.$disconnect();
+});
 
 test.describe("/inicializar page", () => {
   test("renders the initialization form without authentication", async ({
