@@ -300,14 +300,14 @@
 
 ### Implementation for User Story 7
 
-- [ ] T097 [US7] Create Zod validators for parents module in src/modules/parents/validators/ and types in src/modules/parents/types.ts
-- [ ] T098 [US7] Implement createParentProfile service in src/modules/parents/services/parent.ts — per contracts/parents.md; constraints per `data-model.md` `ParentProfile.email` (VARCHAR 254 NULLABLE), `ParentProfile.phone` (VARCHAR 20 NULLABLE), `ParentProfile` unique(`person_id`, `institution_id`), `ParentProfile.version`
-- [ ] T099 [US7] Implement parent-student link lifecycle (requestLink, reviewLink, approveLink, rejectLink, revokeLink) in src/modules/parents/services/link.ts — per contracts/parents.md: validates institution match (`ParentProfile.institution_id` = `StudentProfile.institution_id`); each transition audited; constraints per `data-model.md` `ParentStudentLink.status` ENUM, `ParentStudentLink.relationship_type` ENUM, `ParentStudentLink.reviewed_at`/`.reviewed_by`, `ParentStudentLink.resolved_at`/`.resolved_by`, `ParentStudentLink.revoked_at`/`.revoked_by`, partial unique(`parent_id`, `student_id`) WHERE `status` NOT IN ('rejected','revoked'), `ParentStudentLink.rejection_reason` (required when rejected), `ParentStudentLink.revocation_reason` (required when revoked); `rejected`/`revoked` are terminal states
-- [ ] T100 [US7] Create Server Actions for parent profile and link operations in src/app/(dashboard)/padres/
-- [ ] T101 [US7] Create parent management pages (parent list, create form, parent detail) in src/app/(dashboard)/padres/
-- [ ] T102 [US7] Create link management pages (pending links queue, review/approve/reject flow, authorized links list, revoke action) in src/app/(dashboard)/padres/
-- [ ] T103 [P] [US7] Unit tests in tests/unit/parents/ — link state machine (terminal states: rejected/revoked cannot transition further; re-request after rejection creates new link), institution match validation (parent and student different institution → reject), rejection/revocation reason required (empty reason → validation error)
-- [ ] T104 [P] [US7] Integration test in tests/integration/parent-link-lifecycle.test.ts — full link lifecycle: requestLink → reviewLink → approveLink → verify parent can access student info → revokeLink → verify parent access denied immediately; also: requestLink → reviewLink → rejectLink → verify new requestLink allowed
+- [X] T097 [US7] Create Zod validators for parents module in src/modules/parents/validators/ and types in src/modules/parents/types.ts
+- [X] T098 [US7] Implement createParentProfile service in src/modules/parents/services/parent.ts — per contracts/parents.md; constraints per `data-model.md` `ParentProfile.email` (VARCHAR 254 NULLABLE), `ParentProfile.phone` (VARCHAR 20 NULLABLE), `ParentProfile` unique(`person_id`, `institution_id`), `ParentProfile.version`
+- [X] T099 [US7] Implement parent-student link lifecycle (requestLink, reviewLink, approveLink, rejectLink, revokeLink) in src/modules/parents/services/link.ts — per contracts/parents.md: validates institution match (`ParentProfile.institution_id` = `StudentProfile.institution_id`); each transition audited; constraints per `data-model.md` `ParentStudentLink.status` ENUM, `ParentStudentLink.relationship_type` ENUM, `ParentStudentLink.reviewed_at`/`.reviewed_by`, `ParentStudentLink.resolved_at`/`.resolved_by`, `ParentStudentLink.revoked_at`/`.revoked_by`, partial unique(`parent_id`, `student_id`) WHERE `status` NOT IN ('rejected','revoked'), `ParentStudentLink.rejection_reason` (required when rejected), `ParentStudentLink.revocation_reason` (required when revoked); `rejected`/`revoked` are terminal states
+- [X] T100 [US7] Create Server Actions for parent profile and link operations in src/app/(dashboard)/padres/
+- [X] T101 [US7] Create parent management pages (parent list, create form, parent detail) in src/app/(dashboard)/padres/
+- [X] T102 [US7] Create link management pages (pending links queue, review/approve/reject flow, authorized links list, revoke action) in src/app/(dashboard)/padres/
+- [X] T103 [P] [US7] Unit tests in tests/unit/parents/ — link state machine (terminal states: rejected/revoked cannot transition further; re-request after rejection creates new link), institution match validation (parent and student different institution → reject), rejection/revocation reason required (empty reason → validation error)
+- [X] T104 [P] [US7] Integration test in tests/integration/parent-link-lifecycle.test.ts — full link lifecycle: requestLink → reviewLink → approveLink → verify parent can access student info → revokeLink → verify parent access denied immediately; also: requestLink → reviewLink → rejectLink → verify new requestLink allowed
 
 **Checkpoint**: Parent-student linking functional — full link lifecycle working with access restrictions
 
@@ -327,11 +327,11 @@
 
 ### Implementation for User Story 9
 
-- [ ] T105 [US9] Implement getLinkedStudents and getStudentInfoForParent services in src/modules/parents/services/portal.ts — per contracts/parents.md: validates authorized link; getLinkedStudents returns only students with `ParentStudentLink.status` = 'authorized'; getStudentInfoForParent applies data minimization (basic info, section, education level only); no search capability (FR-APO-007)
-- [ ] T106 [US9] Create Server Actions for parent portal in src/app/(dashboard)/padres/portal/
-- [ ] T107 [US9] Create parent portal pages (linked students list with name/grade/section/status, student detail view with minimized information) in src/app/(dashboard)/padres/portal/
-- [ ] T108 [P] [US9] Unit tests in tests/unit/parents/portal/ — data minimization (parent view excludes emergency contact, full address, internal notes), no search capability (FR-APO-007 — searchStudents denies access to parent role), access denied for unlinked student
-- [ ] T109 [US9] E2E test in tests/e2e/parent-portal.spec.ts — full parent portal flow: authenticate as parent → view linked students list → open student detail → verify minimized data displayed → attempt to access unlinked student → verify access denied → verify no search UI available
+- [X] T105 [US9] Implement getLinkedStudents and getStudentInfoForParent services in src/modules/parents/services/portal.ts — per contracts/parents.md: validates authorized link; getLinkedStudents returns only students with `ParentStudentLink.status` = 'authorized'; getStudentInfoForParent applies data minimization (basic info, section, education level only); no search capability (FR-APO-007)
+- [X] T106 [US9] Create Server Actions for parent portal in src/app/(dashboard)/padres/portal/
+- [X] T107 [US9] Create parent portal pages (linked students list with name/grade/section/status, student detail view with minimized information) in src/app/(dashboard)/padres/portal/
+- [X] T108 [P] [US9] Unit tests in tests/unit/parents/portal/ — data minimization (parent view excludes emergency contact, full address, internal notes), no search capability (FR-APO-007 — searchStudents denies access to parent role), access denied for unlinked student
+- [X] T109 [US9] E2E test in tests/e2e/parent-portal.spec.ts — full parent portal flow: authenticate as parent → view linked students list → open student detail → verify minimized data displayed → attempt to access unlinked student → verify access denied → verify no search UI available
 
 **Checkpoint**: All user stories functional — parent portal validates end-to-end flow from linking through authorized access with data minimization
 
@@ -343,7 +343,7 @@
 
 ### Audit & Verification
 
-- [ ] T110 [P] Implement queryAuditLog service for admin view in src/modules/audit/services/query.ts — per contracts/audit.md: paginated, filtered by entityType/entityId/userId/dateRange/operation; sanitized output; `pageSize` max 200; auth: superadmin, director, admin with explicit permission
+- [X] T110 [P] Implement queryAuditLog service for admin view in src/modules/audit/services/query.ts — per contracts/audit.md: paginated, filtered by entityType/entityId/userId/dateRange/operation; sanitized output; `pageSize` max 200; auth: superadmin, director, admin with explicit permission
 - [ ] T111 Create audit log viewer pages (filterable log list with pagination) in src/app/(dashboard)/auditoria/
 - [ ] T112 Audit transactional integrity verification — review all auditable operations from contracts/audit.md registry (25+ operations) and verify each mutation service calls `audit.log({ ..., tx })` WITHIN the `prisma.$transaction`; verify no mutation bypasses audit; checklist: system.initialize, account.create, account.activate, account.deactivate, account.reactivate, account.password_reset, person.document_update, role.assign, role.revoke, teacher.section_assign, teacher.section_reassign, teacher.section_remove, teacher.status_change, staff.status_change, tutoring.assign, tutoring.reassign, tutoring.remove, parent_link.request, parent_link.review, parent_link.approve, parent_link.reject, parent_link.revoke, student.associate_section, student.reassign_section, student.status_change, institution.update_identity, period.activate, period.close
 

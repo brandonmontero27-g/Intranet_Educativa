@@ -9,6 +9,9 @@ const NAV_ITEMS = [
   { href: "/estudiantes", label: "Estudiantes" },
   { href: "/docentes", label: "Docentes" },
   { href: "/personal", label: "Personal" },
+  { href: "/padres", label: "Padres" },
+  { href: "/padres/vinculos", label: "Vinculaciones" },
+  { href: "/padres/portal", label: "Portal padres" },
 ] as const;
 
 export function Sidebar() {
