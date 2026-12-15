@@ -50,3 +50,6 @@ next-env.d.ts
 /playwright-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Local tools (k6 binary, etc.)
+/tools/
