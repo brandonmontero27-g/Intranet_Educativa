@@ -44,7 +44,8 @@
 - **En Supabase**: usar la connection string del usuario postgres del proyecto
 
 ### SESSION_SECRET
-- **Uso**: Firma de cookies de sesión
+- **Uso**: Reservado — no utilizado actualmente por el código
+- **Nota**: La gestión de sesiones usa tokens aleatorios almacenados en DB con hash SHA-256, no cookies firmadas con HMAC. Esta variable se mantiene por compatibilidad futura.
 - **Requisito**: string aleatorio, mínimo 32 caracteres
 - **Generación**: `openssl rand -hex 32`
 

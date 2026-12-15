@@ -9,7 +9,7 @@ Copiar `.env.example` a `.env` y completar los valores:
 | `DATABASE_URL`            | Conexión de la aplicación (rol `intranet_app`, privilegios restringidos) | `postgresql://intranet_app:<password>@localhost:5432/intranet_educativa` |
 | `DATABASE_URL_MIGRATIONS` | Conexión para migraciones (superusuario `postgres`)                      | `postgresql://postgres:postgres@localhost:5432/intranet_educativa`       |
 | `DATABASE_URL_TEST`       | Conexión para pruebas de integración (superusuario, puerto 5433)         | `postgresql://postgres:postgres@localhost:5433/intranet_educativa_test`  |
-| `SESSION_SECRET`          | Secreto para firmar cookies de sesión (mín. 32 caracteres)               | —                                                                        |
+| `SESSION_SECRET`          | Reservado — no utilizado actualmente (mín. 32 caracteres)                | —                                                                        |
 | `INIT_SECRET`             | Secreto para inicialización del superadmin                               | —                                                                        |
 | `EMAIL_TOKEN_KEY`         | Clave AES-256-GCM para cifrar tokens de email (hex, 32 bytes)            | —                                                                        |
 | `RESEND_API_KEY`          | API key de Resend para emails transaccionales                            | —                                                                        |
