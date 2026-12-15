@@ -111,6 +111,7 @@ GitHub (push a 001-fundamentos-intranet)
 │               │ ✓ 5 jobs pass    │
 │  ┌────────────▼───────────────┐  │
 │  │ deploy                     │  │
+│  │  vercel pull (vinculación) │  │
 │  │  vercel deploy --prod      │  │
 │  │  concurrency: 1            │  │
 │  │  cancel-in-progress: true  │  │
@@ -159,4 +160,4 @@ vercel promote <DEPLOYMENT_URL> --yes
 | Supabase Free   | 500 MB storage, 2 projects             | < 10%                     |
 | Cloudflare Free | Unlimited DNS, 100K workers (no usado) | < 1%                      |
 | Resend Free     | 100 emails/día, 3000/mes               | < 20%                     |
-| GitHub Actions  | 2000 min/mes (privado)                 | ~11% (~7 min × 30 pushes) |
+| GitHub Actions  | 2000 min/mes (privado)                 | ~15% (~10 min × 30 pushes) |

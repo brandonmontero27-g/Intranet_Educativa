@@ -194,21 +194,33 @@ jobs:
     concurrency:
       group: production-deploy
       cancel-in-progress: true
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Vercel CLI
         run: npm install -g vercel@54.21.1
 
+      - name: Verify project credentials
+        run: |
+          if [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ] || [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Missing required Vercel credentials (VERCEL_ORG_ID, VERCEL_PROJECT_ID, or VERCEL_TOKEN)"
+            exit 1
+          fi
+          echo "Vercel credentials configured"
+
+      - name: Pull Vercel environment
+        run: vercel pull --yes --environment=production
+
       - name: Deploy to Vercel Production
         id: deploy
         run: |
-          DEPLOY_URL=$(vercel deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}")
+          DEPLOY_URL=$(vercel deploy --prod --yes)
           echo "url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
           echo "Deployment URL: $DEPLOY_URL"
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
       - name: Verify deployment
         run: |
