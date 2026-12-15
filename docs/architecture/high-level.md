@@ -49,7 +49,8 @@ Next.js 15 (App Router), desplegado en infraestructura serverless.
 │  - Triggers de inmutabilidad de auditoría                       │
 │  - Índices únicos parciales                                     │
 │  - Bloqueos consultivos (advisory locks)                        │
-│  - RLS desactivado (autorización via canPerform)                │
+│  - RLS habilitado con políticas permisivas para intranet_app    │
+│  - Autorización contextual via canPerform (capa aplicación)     │
 │  - Data API desactivada                                         │
 └─────────────────────────────────────────────────────────────────┘
 ```

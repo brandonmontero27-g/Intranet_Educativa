@@ -178,6 +178,7 @@ jobs:
       - run: npm run build
         env:
           DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
+          DIRECT_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
           SESSION_SECRET: build-placeholder-secret-at-least-32-chars
           INIT_SECRET: build-placeholder-init-secret
           EMAIL_TOKEN_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef

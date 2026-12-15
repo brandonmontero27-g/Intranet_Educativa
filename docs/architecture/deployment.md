@@ -72,7 +72,10 @@ Usuario (navegador)
 │  │                             │  │
 │  │ Configuración:              │  │
 │  │  ├─ Data API: desactivada   │  │
-│  │  ├─ RLS: desactivado (app)  │  │
+│  │  ├─ RLS: habilitado (28     │  │
+│  │  │   políticas permisivas)  │  │
+│  │  ├─ Rol: intranet_app      │  │
+│  │  │   (NOSUPERUSER,NOBYPASS) │  │
 │  │  ├─ Auth Supabase: no usado │  │
 │  │  └─ Trigger audit inmutable │  │
 │  └────────────────────────────┘  │
@@ -109,9 +112,10 @@ GitHub (push/PR)
                │ ✓ All pass
                ▼
 ┌──────────────────────────────────┐
-│     VERCEL (deploy automático)   │
-│  Trigger: push to branch         │
-│  Condición: CI verde             │
+│     VERCEL (deploy CLI)          │
+│  Trigger: vercel --prod (CLI)    │
+│  Nota: repo privado en Hobby     │
+│  no admite integración GitHub    │
 └──────────────────────────────────┘
 ```
 
