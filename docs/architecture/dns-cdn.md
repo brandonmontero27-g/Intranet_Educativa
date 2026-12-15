@@ -8,11 +8,12 @@
 
 ## Registro DNS requerido
 
-| Tipo | Nombre | Valor | Proxy | TTL |
-|------|--------|-------|-------|-----|
+| Tipo  | Nombre   | Valor                | Proxy             | TTL  |
+| ----- | -------- | -------------------- | ----------------- | ---- |
 | CNAME | intranet | cname.vercel-dns.com | Proxied (naranja) | Auto |
 
 **Notas**:
+
 - El valor `cname.vercel-dns.com` es el CNAME estándar de Vercel para dominios personalizados
 - El proxy de Cloudflare (nube naranja) habilita CDN y protección DDoS
 - NO crear registro A; Vercel requiere CNAME para dominios personalizados
@@ -54,13 +55,13 @@ Vercel emite automáticamente un certificado Let's Encrypt para el dominio.
 
 ### Compatibilidad Cloudflare + Vercel
 
-| Aspecto | Configuración |
-|---------|---------------|
-| SSL | Full (strict) en Cloudflare — evita redirect loops |
-| Proxy | Compatible — Cloudflare como reverse proxy |
-| Cache | Cloudflare respeta Cache-Control del origin |
-| Websockets | No requeridos en esta aplicación |
-| HTTP/2 | Habilitado en ambos |
+| Aspecto    | Configuración                                      |
+| ---------- | -------------------------------------------------- |
+| SSL        | Full (strict) en Cloudflare — evita redirect loops |
+| Proxy      | Compatible — Cloudflare como reverse proxy         |
+| Cache      | Cloudflare respeta Cache-Control del origin        |
+| Websockets | No requeridos en esta aplicación                   |
+| HTTP/2     | Habilitado en ambos                                |
 
 ## Verificación
 

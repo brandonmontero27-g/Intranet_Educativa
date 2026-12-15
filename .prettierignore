@@ -10,3 +10,6 @@ pnpm-lock.yaml
 .specify/
 .claude/
 specs/
+
+# k6 performance scripts (non-standard JS conventions)
+tests/performance/

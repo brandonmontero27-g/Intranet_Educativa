@@ -121,20 +121,20 @@ GitHub (push/PR)
 
 ## Estrategia de caché
 
-| Recurso | Cache-Control | Dónde |
-|---------|--------------|-------|
-| `/_next/static/*` | `public, max-age=31536000, immutable` | Vercel CDN + Cloudflare + navegador |
-| `/favicon.ico` | `public, max-age=86400, s-w-r=604800` | Vercel CDN + navegador |
-| Rutas autenticadas | `no-store, no-cache, must-revalidate, private` | Middleware |
-| Server Actions | `no-store` (implícito POST) | Next.js |
-| API Routes | `no-store, private` | Middleware |
+| Recurso            | Cache-Control                                  | Dónde                               |
+| ------------------ | ---------------------------------------------- | ----------------------------------- |
+| `/_next/static/*`  | `public, max-age=31536000, immutable`          | Vercel CDN + Cloudflare + navegador |
+| `/favicon.ico`     | `public, max-age=86400, s-w-r=604800`          | Vercel CDN + navegador              |
+| Rutas autenticadas | `no-store, no-cache, must-revalidate, private` | Middleware                          |
+| Server Actions     | `no-store` (implícito POST)                    | Next.js                             |
+| API Routes         | `no-store, private`                            | Middleware                          |
 
 ## Costos (plan gratuito)
 
-| Servicio | Límite | Uso estimado |
-|----------|--------|-------------|
-| Vercel Hobby | 100 GB bandwidth, 100 hrs serverless | < 5% |
-| Supabase Free | 500 MB storage, 2 projects | < 10% |
-| Cloudflare Free | Unlimited DNS, 100K workers (no usado) | < 1% |
-| Resend Free | 100 emails/día, 3000/mes | < 20% |
-| GitHub Actions | 2000 min/mes | < 10% |
+| Servicio        | Límite                                 | Uso estimado |
+| --------------- | -------------------------------------- | ------------ |
+| Vercel Hobby    | 100 GB bandwidth, 100 hrs serverless   | < 5%         |
+| Supabase Free   | 500 MB storage, 2 projects             | < 10%        |
+| Cloudflare Free | Unlimited DNS, 100K workers (no usado) | < 1%         |
+| Resend Free     | 100 emails/día, 3000/mes               | < 20%        |
+| GitHub Actions  | 2000 min/mes                           | < 10%        |

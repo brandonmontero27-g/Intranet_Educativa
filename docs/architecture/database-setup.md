@@ -35,6 +35,7 @@ npx tsx scripts/setup-db-roles.ts
 ```
 
 Esto crea:
+
 - `intranet_app`: rol de aplicación (SELECT, INSERT, UPDATE, DELETE excepto en audit_logs)
 - Trigger de inmutabilidad en `audit_logs`
 - Grants para esquemas y secuencias
@@ -50,6 +51,7 @@ npx prisma db seed
 ### 2.1 Proyecto en Supabase
 
 Proyecto existente:
+
 - Organización: UNSCH
 - Proyecto: Intranet Educativa
 - Región: East US (North Virginia)
@@ -87,6 +89,7 @@ npx tsx scripts/setup-db-roles.ts
 ```
 
 El script:
+
 - Intenta crear el rol `intranet_app` (puede fallar en Supabase, se maneja)
 - Desactiva RLS en todas las tablas (la app usa canPerform, no RLS)
 - Aplica REVOKE en audit_logs si el rol existe
@@ -171,6 +174,7 @@ npx prisma db seed
 ## 5. Respaldos
 
 Supabase Free incluye:
+
 - Point-in-time recovery (últimos 7 días)
 - Respaldo automático diario
 

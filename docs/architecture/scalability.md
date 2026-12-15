@@ -10,11 +10,11 @@
 
 ### Escalado horizontal
 
-| Dimensión | Mecanismo | Límite plan gratuito |
-|-----------|-----------|---------------------|
+| Dimensión              | Mecanismo           | Límite plan gratuito            |
+| ---------------------- | ------------------- | ------------------------------- |
 | Funciones concurrentes | Auto-scaling Vercel | Sin límite explícito (fair use) |
-| Bandwidth | CDN global | 100 GB/mes |
-| Build time | Incremental builds | 6000 min/mes |
+| Bandwidth              | CDN global          | 100 GB/mes                      |
+| Build time             | Incremental builds  | 6000 min/mes                    |
 
 ### Escalado vertical futuro
 
@@ -32,12 +32,12 @@
 
 ### Escalado horizontal
 
-| Dimensión | Mecanismo | Límite plan gratuito |
-|-----------|-----------|---------------------|
-| Compute | Nano (shared) | Sin límite de horas |
-| Storage | 500 MB incluidos | 500 MB |
-| Conexiones | Supavisor pooling | 200 conexiones directas |
-| Read replicas | No disponible en free | — |
+| Dimensión     | Mecanismo             | Límite plan gratuito    |
+| ------------- | --------------------- | ----------------------- |
+| Compute       | Nano (shared)         | Sin límite de horas     |
+| Storage       | 500 MB incluidos      | 500 MB                  |
+| Conexiones    | Supavisor pooling     | 200 conexiones directas |
+| Read replicas | No disponible en free | —                       |
 
 ### Optimizaciones implementadas
 
@@ -56,13 +56,13 @@
 
 ## Volúmenes estimados
 
-| Entidad | Demo | Producción real (est.) |
-|---------|------|----------------------|
-| Instituciones | 1 | 1 |
-| Estudiantes | 500 | 500-2000 |
-| Docentes | 50 | 50-200 |
-| Apoderados | 100 | 200-1000 |
-| Registros de auditoría/año | 10,000 | 50,000-200,000 |
+| Entidad                    | Demo   | Producción real (est.) |
+| -------------------------- | ------ | ---------------------- |
+| Instituciones              | 1      | 1                      |
+| Estudiantes                | 500    | 500-2000               |
+| Docentes                   | 50     | 50-200                 |
+| Apoderados                 | 100    | 200-1000               |
+| Registros de auditoría/año | 10,000 | 50,000-200,000         |
 
 ## Punto de saturación estimado
 

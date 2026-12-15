@@ -16,6 +16,7 @@ vercel link
 ```
 
 Seleccionar:
+
 - Scope: tu cuenta personal
 - Link to existing project: No (crear nuevo)
 - Project name: intranet-educativa
@@ -66,6 +67,7 @@ vercel env add APP_URL production
 ```
 
 Valores:
+
 - `DATABASE_URL`: session mode pooler de Supabase (puerto 5432)
 - `DIRECT_URL`: session mode pooler o conexión directa de Supabase
 - `SESSION_SECRET`: `openssl rand -hex 32`
@@ -126,10 +128,10 @@ curl -X POST https://intranet.sistemainstitucioneducativa.stream/api/auth/login 
 
 ## Resumen de bloqueos
 
-| Bloque | Acción requerida | Bloqueante |
-|--------|-----------------|------------|
-| Supabase | Configurar credenciales en .env.production.local | Requiere copiar desde dashboard |
-| Vercel | `vercel login` | Token expirado/inválido |
-| Cloudflare DNS | Agregar CNAME | Requiere acceso al dashboard |
-| Resend | Obtener API key | Requiere cuenta verificada |
-| Inicialización | POST /api/init | Requiere despliegue activo |
+| Bloque         | Acción requerida                                 | Bloqueante                      |
+| -------------- | ------------------------------------------------ | ------------------------------- |
+| Supabase       | Configurar credenciales en .env.production.local | Requiere copiar desde dashboard |
+| Vercel         | `vercel login`                                   | Token expirado/inválido         |
+| Cloudflare DNS | Agregar CNAME                                    | Requiere acceso al dashboard    |
+| Resend         | Obtener API key                                  | Requiere cuenta verificada      |
+| Inicialización | POST /api/init                                   | Requiere despliegue activo      |

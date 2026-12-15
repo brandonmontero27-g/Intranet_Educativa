@@ -95,10 +95,7 @@ function getAppRolePassword(): string {
   return password;
 }
 
-async function phasePre(
-  prisma: PrismaClient,
-  password: string
-): Promise<void> {
+async function phasePre(prisma: PrismaClient, password: string): Promise<void> {
   console.log("=== Fase PRE-MIGRACIÓN ===");
 
   const escapedPw = password.replace(/'/g, "''");
@@ -113,14 +110,12 @@ async function phasePre(
       await prisma.$executeRawUnsafe(
         `CREATE ROLE ${ROLE_NAME} WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB NOREPLICATION PASSWORD '${escapedPw}'`
       );
-      console.log(`  ✓ Rol "${ROLE_NAME}" creado (LOGIN, sin privilegios administrativos).`);
+      console.log(
+        `  ✓ Rol "${ROLE_NAME}" creado (LOGIN, sin privilegios administrativos).`
+      );
     } catch {
-      console.error(
-        `  ✗ No se pudo crear el rol "${ROLE_NAME}".`
-      );
-      console.error(
-        "    CREATE ROLE está restringido en este proveedor."
-      );
+      console.error(`  ✗ No se pudo crear el rol "${ROLE_NAME}".`);
+      console.error("    CREATE ROLE está restringido en este proveedor.");
       console.error(
         "    BLOQUEADO: No se puede continuar sin el rol restringido."
       );
@@ -236,7 +231,9 @@ async function createRlsPolicies(prisma: PrismaClient): Promise<void> {
       `CREATE POLICY intranet_app_access ON "public"."${table}" FOR ALL TO ${ROLE_NAME} USING (true) WITH CHECK (true)`
     );
   }
-  console.log(`  ✓ Políticas ALL en ${APP_TABLES.length} tablas de la aplicación.`);
+  console.log(
+    `  ✓ Políticas ALL en ${APP_TABLES.length} tablas de la aplicación.`
+  );
 
   await prisma.$executeRawUnsafe(
     `DROP POLICY IF EXISTS intranet_app_access ON "public"."${AUDIT_TABLE}"`
@@ -253,7 +250,9 @@ async function createRlsPolicies(prisma: PrismaClient): Promise<void> {
   await prisma.$executeRawUnsafe(
     `CREATE POLICY intranet_app_audit_insert ON "public"."${AUDIT_TABLE}" FOR INSERT TO ${ROLE_NAME} WITH CHECK (true)`
   );
-  console.log("  ✓ Políticas SELECT + INSERT en audit_logs (sin UPDATE/DELETE).");
+  console.log(
+    "  ✓ Políticas SELECT + INSERT en audit_logs (sin UPDATE/DELETE)."
+  );
 
   await prisma.$executeRawUnsafe(
     `DROP POLICY IF EXISTS intranet_app_access ON "public"."${MIGRATIONS_TABLE}"`
@@ -293,7 +292,9 @@ async function phasePost(prisma: PrismaClient): Promise<void> {
   await prisma.$executeRawUnsafe(
     `REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON ${MIGRATIONS_TABLE} FROM ${ROLE_NAME}`
   );
-  console.log("  ✓ REVOKE INSERT/UPDATE/DELETE/TRUNCATE en _prisma_migrations.");
+  console.log(
+    "  ✓ REVOKE INSERT/UPDATE/DELETE/TRUNCATE en _prisma_migrations."
+  );
 
   await ensureRlsEnabled(prisma);
   await createRlsPolicies(prisma);

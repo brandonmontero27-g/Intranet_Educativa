@@ -318,60 +318,63 @@ const ROLE_PERMISSIONS: Record<RoleName, readonly string[]> = {
 async function seed() {
   console.log("Seeding roles and permissions...");
 
-  await prisma.$transaction(async (tx) => {
-    const roleMap = new Map<string, string>();
-    for (const role of SYSTEM_ROLES) {
-      const created = await tx.role.upsert({
-        where: { name: role.name },
-        update: {
-          displayName: role.displayName,
-          description: role.description,
-        },
-        create: {
-          name: role.name,
-          displayName: role.displayName,
-          description: role.description,
-          isSystem: true,
-        },
-      });
-      roleMap.set(role.name, created.id);
-      console.log(`  Role: ${role.name} (${created.id})`);
-    }
-
-    const permMap = new Map<string, string>();
-    for (const perm of PERMISSIONS) {
-      const created = await tx.permission.upsert({
-        where: { code: perm.code },
-        update: {
-          description: perm.description,
-          module: perm.module,
-        },
-        create: {
-          code: perm.code,
-          description: perm.description,
-          module: perm.module,
-        },
-      });
-      permMap.set(perm.code, created.id);
-    }
-    console.log(`  Permissions: ${permMap.size} created/updated`);
-
-    const rpData: { roleId: string; permissionId: string }[] = [];
-    for (const [roleName, permCodes] of Object.entries(ROLE_PERMISSIONS)) {
-      const roleId = roleMap.get(roleName);
-      if (!roleId) continue;
-      for (const code of permCodes) {
-        const permId = permMap.get(code);
-        if (!permId) continue;
-        rpData.push({ roleId, permissionId: permId });
+  await prisma.$transaction(
+    async (tx) => {
+      const roleMap = new Map<string, string>();
+      for (const role of SYSTEM_ROLES) {
+        const created = await tx.role.upsert({
+          where: { name: role.name },
+          update: {
+            displayName: role.displayName,
+            description: role.description,
+          },
+          create: {
+            name: role.name,
+            displayName: role.displayName,
+            description: role.description,
+            isSystem: true,
+          },
+        });
+        roleMap.set(role.name, created.id);
+        console.log(`  Role: ${role.name} (${created.id})`);
       }
-    }
-    await tx.rolePermission.createMany({
-      data: rpData,
-      skipDuplicates: true,
-    });
-    console.log(`  Role-permission assignments: ${rpData.length} created`);
-  }, { timeout: 60000, maxWait: 10000 });
+
+      const permMap = new Map<string, string>();
+      for (const perm of PERMISSIONS) {
+        const created = await tx.permission.upsert({
+          where: { code: perm.code },
+          update: {
+            description: perm.description,
+            module: perm.module,
+          },
+          create: {
+            code: perm.code,
+            description: perm.description,
+            module: perm.module,
+          },
+        });
+        permMap.set(perm.code, created.id);
+      }
+      console.log(`  Permissions: ${permMap.size} created/updated`);
+
+      const rpData: { roleId: string; permissionId: string }[] = [];
+      for (const [roleName, permCodes] of Object.entries(ROLE_PERMISSIONS)) {
+        const roleId = roleMap.get(roleName);
+        if (!roleId) continue;
+        for (const code of permCodes) {
+          const permId = permMap.get(code);
+          if (!permId) continue;
+          rpData.push({ roleId, permissionId: permId });
+        }
+      }
+      await tx.rolePermission.createMany({
+        data: rpData,
+        skipDuplicates: true,
+      });
+      console.log(`  Role-permission assignments: ${rpData.length} created`);
+    },
+    { timeout: 60000, maxWait: 10000 }
+  );
 
   console.log("Seed completed successfully.");
 }

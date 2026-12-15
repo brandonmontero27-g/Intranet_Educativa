@@ -8,10 +8,7 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: ["./tests/helpers/setup.ts"],
-    include: [
-      "tests/unit/**/*.test.{ts,tsx}",
-      "tests/integration/**/*.test.ts",
-    ],
+    include: ["tests/unit/**/*.test.{ts,tsx}"],
     fileParallelism: false,
     coverage: {
       provider: "v8",

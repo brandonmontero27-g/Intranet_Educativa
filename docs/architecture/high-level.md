@@ -57,13 +57,13 @@ Next.js 15 (App Router), desplegado en infraestructura serverless.
 
 ## Servicios externos
 
-| Servicio | Propósito | Plan |
-|----------|-----------|------|
-| Vercel | Hosting serverless | Hobby (gratis) |
-| Supabase | PostgreSQL administrado | Free Tier |
-| Cloudflare | DNS, CDN, HTTPS | Free |
-| Resend | Email transaccional | Free (100/día) |
-| GitHub Actions | CI/CD | Free (2000 min/mes) |
+| Servicio       | Propósito               | Plan                |
+| -------------- | ----------------------- | ------------------- |
+| Vercel         | Hosting serverless      | Hobby (gratis)      |
+| Supabase       | PostgreSQL administrado | Free Tier           |
+| Cloudflare     | DNS, CDN, HTTPS         | Free                |
+| Resend         | Email transaccional     | Free (100/día)      |
+| GitHub Actions | CI/CD                   | Free (2000 min/mes) |
 
 ## Modelo de identidad
 

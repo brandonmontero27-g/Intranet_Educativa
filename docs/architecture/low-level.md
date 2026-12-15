@@ -2,20 +2,20 @@
 
 ## Stack tecnológico
 
-| Capa | Tecnología | Versión |
-|------|-----------|---------|
-| Runtime | Node.js | 22 LTS |
-| Framework | Next.js (App Router) | 15.x |
-| Lenguaje | TypeScript | 5.x (strict) |
-| ORM | Prisma | 6.x |
-| Base de datos | PostgreSQL | 16 |
-| Hashing | @node-rs/argon2 | 2.x |
-| Email | Resend SDK | 4.x |
-| UI | shadcn/ui + @base-ui/react | — |
-| CSS | Tailwind CSS | 4.x |
-| Testing unit | Vitest | 3.x |
-| Testing E2E | Playwright | 1.x |
-| Testing perf | Grafana k6 | 0.54 |
+| Capa          | Tecnología                 | Versión      |
+| ------------- | -------------------------- | ------------ |
+| Runtime       | Node.js                    | 22 LTS       |
+| Framework     | Next.js (App Router)       | 15.x         |
+| Lenguaje      | TypeScript                 | 5.x (strict) |
+| ORM           | Prisma                     | 6.x          |
+| Base de datos | PostgreSQL                 | 16           |
+| Hashing       | @node-rs/argon2            | 2.x          |
+| Email         | Resend SDK                 | 4.x          |
+| UI            | shadcn/ui + @base-ui/react | —            |
+| CSS           | Tailwind CSS               | 4.x          |
+| Testing unit  | Vitest                     | 3.x          |
+| Testing E2E   | Playwright                 | 1.x          |
+| Testing perf  | Grafana k6                 | 0.54         |
 
 ## Estructura de directorios
 
@@ -77,7 +77,7 @@ scripts/
 ### protectedAction
 
 ```typescript
-protectedAction(schema, permission, handler)
+protectedAction(schema, permission, handler);
 // 1. Valida sesión activa
 // 2. Valida input con Zod schema
 // 3. Ejecuta canPerform(session, permission, context)
@@ -89,8 +89,7 @@ protectedAction(schema, permission, handler)
 
 ```typescript
 type ActionResult<T> =
-  | { success: true; data: T }
-  | { success: false; error: string };
+  { success: true; data: T } | { success: false; error: string };
 ```
 
 ### Auditoría transaccional
@@ -122,13 +121,13 @@ requested → under_review → authorized ──→ revoked
 
 ## Seguridad
 
-| Medida | Implementación |
-|--------|---------------|
-| Autenticación | Cookie HttpOnly + Secure, Argon2id |
-| Autorización | canPerform contextual + profile status gate |
-| CSRF | Server Actions (POST implícito) |
-| XSS | React escaping + CSP headers |
-| Cache | no-store para respuestas autenticadas |
-| HSTS | Strict-Transport-Security: max-age=31536000 |
-| Frame | X-Frame-Options: DENY |
-| Audit | Inmutable, transaccional, trigger PostgreSQL |
+| Medida        | Implementación                               |
+| ------------- | -------------------------------------------- |
+| Autenticación | Cookie HttpOnly + Secure, Argon2id           |
+| Autorización  | canPerform contextual + profile status gate  |
+| CSRF          | Server Actions (POST implícito)              |
+| XSS           | React escaping + CSP headers                 |
+| Cache         | no-store para respuestas autenticadas        |
+| HSTS          | Strict-Transport-Security: max-age=31536000  |
+| Frame         | X-Frame-Options: DENY                        |
+| Audit         | Inmutable, transaccional, trigger PostgreSQL |
