@@ -2,6 +2,9 @@ name: Vercel Diagnostic
 
 on:
   workflow_dispatch:
+  push:
+    branches: [001-fundamentos-intranet]
+    paths: [".github/workflows/vercel-diagnostic.yml"]
 
 jobs:
   diagnose:
