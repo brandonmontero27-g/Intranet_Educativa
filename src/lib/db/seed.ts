@@ -356,25 +356,22 @@ async function seed() {
     }
     console.log(`  Permissions: ${permMap.size} created/updated`);
 
+    const rpData: { roleId: string; permissionId: string }[] = [];
     for (const [roleName, permCodes] of Object.entries(ROLE_PERMISSIONS)) {
       const roleId = roleMap.get(roleName);
       if (!roleId) continue;
-
       for (const code of permCodes) {
         const permId = permMap.get(code);
         if (!permId) continue;
-
-        await tx.rolePermission.upsert({
-          where: {
-            roleId_permissionId: { roleId, permissionId: permId },
-          },
-          update: {},
-          create: { roleId, permissionId: permId },
-        });
+        rpData.push({ roleId, permissionId: permId });
       }
     }
-    console.log("  Role-permission assignments complete");
-  });
+    await tx.rolePermission.createMany({
+      data: rpData,
+      skipDuplicates: true,
+    });
+    console.log(`  Role-permission assignments: ${rpData.length} created`);
+  }, { timeout: 60000, maxWait: 10000 });
 
   console.log("Seed completed successfully.");
 }

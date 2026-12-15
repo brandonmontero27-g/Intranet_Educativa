@@ -37,7 +37,7 @@ Next.js 15 (App Router), desplegado en infraestructura serverless.
                                         ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                     SUPABASE                                    │
-│  PostgreSQL 15 (managed, East US)                               │
+│  PostgreSQL 17 (managed, East US)                               │
 │  ┌────────────┐  ┌──────────────┐                               │
 │  │  Session    │  │  Direct       │                              │
 │  │  Pooler     │  │  Connection   │                              │
