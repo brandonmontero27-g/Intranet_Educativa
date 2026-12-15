@@ -54,29 +54,27 @@ Usuario (navegador)
                │ (TLS, connection pooled)
                ▼
 ┌──────────────────────────────────┐
-│            NEON                  │
-│  Proyecto: intranet-educativa    │
-│  Region: aws-us-east-1          │
+│          SUPABASE                │
+│  Org: UNSCH                      │
+│  Proyecto: Intranet Educativa    │
+│  Region: East US (N. Virginia)   │
+│  Compute: Nano (Free)            │
 │  ┌────────────────────────────┐  │
-│  │ Connection Pooler (pgbouncer)│ │
+│  │ Supavisor Session Pooler   │  │
 │  │  Puerto: 5432               │  │
 │  │  → DATABASE_URL             │  │
 │  ├────────────────────────────┤  │
 │  │ Direct Connection           │  │
-│  │  Puerto: 5432 (directo)     │  │
 │  │  → DIRECT_URL               │  │
 │  │  Usado por: prisma migrate  │  │
 │  ├────────────────────────────┤  │
-│  │ Base de datos:              │  │
-│  │  intranet_educativa         │  │
+│  │ Base de datos: postgres     │  │
 │  │                             │  │
-│  │ Roles:                      │  │
-│  │  ├─ neon_superuser (owner)  │  │
-│  │  ├─ intranet_migrations     │  │
-│  │  │  (DDL + seed)            │  │
-│  │  └─ intranet_app            │  │
-│  │     (DML restringido)       │  │
-│  │     Sin DELETE en audit_logs │  │
+│  │ Configuración:              │  │
+│  │  ├─ Data API: desactivada   │  │
+│  │  ├─ RLS: desactivado (app)  │  │
+│  │  ├─ Auth Supabase: no usado │  │
+│  │  └─ Trigger audit inmutable │  │
 │  └────────────────────────────┘  │
 └──────────────────────────────────┘
 ```
@@ -132,7 +130,7 @@ GitHub (push/PR)
 | Servicio | Límite | Uso estimado |
 |----------|--------|-------------|
 | Vercel Hobby | 100 GB bandwidth, 100 hrs serverless | < 5% |
-| Neon Free | 0.5 GB storage, 190 hrs compute | < 10% |
+| Supabase Free | 500 MB storage, 2 projects | < 10% |
 | Cloudflare Free | Unlimited DNS, 100K workers (no usado) | < 1% |
 | Resend Free | 100 emails/día, 3000/mes | < 20% |
 | GitHub Actions | 2000 min/mes | < 10% |

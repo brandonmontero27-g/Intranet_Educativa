@@ -11,7 +11,7 @@ y no sensibles, delimitados por ruta.
 ## Capas de caché
 
 ```
-Navegador → Cloudflare CDN → Vercel Edge → Serverless Function → Neon
+Navegador → Cloudflare CDN → Vercel Edge → Serverless Function → Supabase
 ```
 
 ### 1. Navegador

@@ -43,7 +43,7 @@ Grafana k6 para pruebas de carga controladas.
 
 ## Línea base
 
-La línea base se establece con la configuración de desarrollo local (PostgreSQL local, Node.js single-process). Los umbrales de producción deben revalidarse contra Neon PostgreSQL + Vercel serverless.
+La línea base se establece con la configuración de desarrollo local (PostgreSQL local, Node.js single-process). Los umbrales de producción deben revalidarse contra Supabase PostgreSQL + Vercel serverless.
 
 ## Criterios de aceptación
 

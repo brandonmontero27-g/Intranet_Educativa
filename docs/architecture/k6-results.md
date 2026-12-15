@@ -71,7 +71,7 @@ En producción (Next.js build + Vercel serverless):
 - Sin compilación bajo demanda → eliminación de picos de compilación
 - Funciones serverless con cold start ~200ms (primera invocación)
 - Latencia esperada p95: 50-150ms para lecturas, 100-300ms para escrituras
-- El cuello de botella esperado es Neon cold start (~500ms primera conexión
+- El cuello de botella esperado es Supabase cold start (~2-5s primera conexión
   después de suspensión de 5 minutos)
 
 ### Conclusión
@@ -80,7 +80,7 @@ La aplicación cumple los criterios de rendimiento en condiciones normales
 (mediana 20ms). Los picos observados son artefactos del entorno de desarrollo
 y no se reproducirán en producción con build optimizado.
 
-Se recomienda repetir la prueba contra el entorno de producción (Vercel + Neon)
+Se recomienda repetir la prueba contra el entorno de producción (Vercel + Supabase)
 una vez desplegado para validar los umbrales con cold starts reales.
 
 ## Notas
@@ -88,6 +88,6 @@ una vez desplegado para validar los umbrales con cold starts reales.
 - Las pruebas se ejecutaron contra el servidor de desarrollo local
 - No se probaron operaciones de escritura (requieren sesión autenticada con
   datos de seed — no disponibles durante esta ejecución)
-- Los resultados de producción pueden diferir por: cold starts de Neon,
+- Los resultados de producción pueden diferir por: cold starts de Supabase,
   cold starts de Vercel serverless, latencia de red
 - Las pruebas no fueron destructivas ni generaron carga excesiva

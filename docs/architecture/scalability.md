@@ -22,21 +22,21 @@
 - Implementar React Server Components streaming para listas grandes
 - Edge Functions para middleware (ya implementado)
 
-## Backend (PostgreSQL en Neon)
+## Backend (PostgreSQL en Supabase)
 
 ### Capacidad actual
 
-- Neon autoscaling: 0.25 → 4 CU (Compute Units) en plan gratuito
-- Connection pooling via pgbouncer integrado
-- Suspensión automática tras 5 min de inactividad
+- Supabase Nano compute (shared CPU, 0.5 GB RAM)
+- Connection pooling via Supavisor (session mode, puerto 5432)
+- Pausa automática tras 7 días de inactividad (plan gratuito)
 
 ### Escalado horizontal
 
 | Dimensión | Mecanismo | Límite plan gratuito |
 |-----------|-----------|---------------------|
-| Compute | Autoscaling 0.25-4 CU | 190 hrs activas/mes |
-| Storage | Automático | 0.5 GB |
-| Conexiones | pgbouncer pooling | 100 conexiones pool |
+| Compute | Nano (shared) | Sin límite de horas |
+| Storage | 500 MB incluidos | 500 MB |
+| Conexiones | Supavisor pooling | 200 conexiones directas |
 | Read replicas | No disponible en free | — |
 
 ### Optimizaciones implementadas
@@ -49,7 +49,7 @@
 
 ### Escalado vertical futuro
 
-- **Plan Launch ($19/mes)**: read replicas, 10 GB storage, branching
+- **Plan Pro ($25/mes)**: 8 GB storage, daily backups, no pausing
 - **Particionamiento de auditoría**: por año para tablas > 1M registros
 - **Materializar vistas**: para dashboards con agregaciones
 - **Archivado**: audit_logs antiguos a almacenamiento frío
@@ -66,12 +66,14 @@
 
 ## Punto de saturación estimado
 
-Con la configuración actual (Neon Free + Vercel Hobby):
+Con la configuración actual (Supabase Free + Vercel Hobby):
 
-- **Usuarios concurrentes**: ~50 (limitado por cold starts y compute de Neon)
+- **Usuarios concurrentes**: ~50 (limitado por Nano compute y cold starts)
 - **Registros de auditoría**: ~500K antes de necesitar particionamiento
-- **Storage**: ~0.5 GB antes de necesitar plan pago
+- **Storage**: ~500 MB antes de necesitar plan pago
+- **Pausa automática**: tras 7 días sin actividad (free tier)
 
 Para una institución educativa típica (500-2000 estudiantes), el plan
 gratuito es suficiente para operación normal. El escalado a plan pago
-solo es necesario si se requieren read replicas o almacenamiento > 0.5 GB.
+solo es necesario si se requiere almacenamiento > 500 MB o se debe
+evitar la pausa automática.

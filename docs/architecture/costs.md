@@ -23,22 +23,24 @@
 - No analytics de servidor
 - No ISR en Edge
 
-### Neon — Free Tier
+### Supabase — Free Tier
 
 | Recurso | Límite | Uso estimado |
 |---------|--------|-------------|
-| Storage | 0.5 GB | < 100 MB |
-| Compute Hours | 191.9 hrs/mes | < 20 hrs |
-| Branches | 10 | 1-2 |
-| Autoscaling | 0.25–4 CU | 0.25 CU base |
-| Connection Limit (pooled) | 100 | < 20 |
-| Point-in-time Recovery | 7 días | Incluido |
-| Autosuspend | 5 min inactividad | Activo |
+| Storage | 500 MB | < 100 MB |
+| Projects | 2 | 1 |
+| Compute | Nano (shared CPU, 0.5 GB RAM) | Suficiente |
+| Edge Functions | 500K invocaciones/mes | No usado |
+| Realtime | 200 conexiones concurrentes | No usado |
+| Auth | 50K MAU | No usado (auth propia) |
+| Auto-pause | 7 días inactividad | Activo |
+| Backups | 7 días | Incluido |
 
 **Restricciones relevantes**:
-- Sin read replicas
-- Autosuspend obligatorio (cold start ~500ms primera conexión)
-- Sin roles de base de datos nativos de Neon (crear manualmente)
+- Pausa automática tras 7 días sin actividad (cold start ~2-5s al reactivar)
+- Sin read replicas en free
+- Data API desactivada (no requerida)
+- Supabase Auth no utilizado (autenticación propia con Argon2id)
 
 ### Cloudflare — Plan Free
 
@@ -87,7 +89,7 @@
 
 | Escenario | Servicio afectado | Plan requerido | Costo |
 |-----------|------------------|---------------|-------|
-| > 500 estudiantes con datos pesados | Neon | Launch | $19/mes |
+| > 500 MB storage o sin pausa | Supabase | Pro | $25/mes |
 | Preview protegido con password | Vercel | Pro | $20/mes |
 | Dominio de email personalizado | Resend | Pro | $20/mes |
 | WAF avanzado | Cloudflare | Pro | $20/mes |
@@ -95,7 +97,7 @@
 
 ## Notas
 
-- Todos los costos verificados a diciembre 2024
+- Todos los costos verificados a diciembre 2026
 - Los límites pueden cambiar; consultar documentación oficial
 - El plan gratuito es adecuado para demostración académica y operación
   de una institución educativa con < 500 usuarios activos

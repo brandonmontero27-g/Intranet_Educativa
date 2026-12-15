@@ -2,7 +2,7 @@
 
 ## Requisitos previos
 
-- PostgreSQL 16+ (local o Neon)
+- PostgreSQL 15+ (local o Supabase)
 - Node.js 22 LTS
 - npm 10+
 
@@ -45,41 +45,55 @@ Esto crea:
 npx prisma db seed
 ```
 
-## 2. Producción (Neon)
+## 2. Producción (Supabase)
 
-### 2.1 Crear proyecto en Neon
+### 2.1 Proyecto en Supabase
 
-1. Crear cuenta en [neon.tech](https://neon.tech)
-2. Crear proyecto: `intranet-educativa`
-3. Región: `aws-us-east-1` (cercana a Vercel)
-4. PostgreSQL 16
+Proyecto existente:
+- Organización: UNSCH
+- Proyecto: Intranet Educativa
+- Región: East US (North Virginia)
+- Compute: Nano (Free)
+- Data API: desactivada
+- Supabase Auth: no utilizado
 
 ### 2.2 Obtener connection strings
 
-Desde el dashboard de Neon:
+Desde Supabase Dashboard → Project Settings → Database → Connection string:
 
-- **Pooled** (para DATABASE_URL):
-  `postgresql://user:pass@ep-xxx.us-east-1.aws.neon.tech:5432/intranet_educativa?sslmode=require`
+- **Session mode** (para DATABASE_URL, puerto 5432):
+  `postgresql://postgres.[ref]:[password]@aws-0-us-east-1.pooler.supabase.com:5432/postgres`
 
 - **Direct** (para DIRECT_URL):
-  `postgresql://user:pass@ep-xxx.us-east-1.aws.neon.tech:5432/intranet_educativa?sslmode=require`
-  (seleccionar "Direct connection" en el dropdown)
+  Misma connection string o conexión directa sin pooler.
+
+**IMPORTANTE**: Usar **session mode** (puerto 5432), NO transaction mode (puerto 6543).
+La aplicación usa interactive transactions y advisory locks que requieren
+afinidad de conexión.
 
 ### 2.3 Ejecutar migraciones
 
 ```bash
-DATABASE_URL="<pooled_string>" DIRECT_URL="<direct_string>" npx prisma migrate deploy
+# Cargar variables desde .env.production.local
+set -a && source .env.production.local && set +a
+npx prisma migrate deploy
 ```
 
-### 2.4 Configurar roles restringidos
+### 2.4 Configurar roles y desactivar RLS
 
 ```bash
-DATABASE_URL_MIGRATIONS="<direct_string_owner>" DATABASE_URL="<pooled_string>" npx tsx scripts/setup-db-roles.ts
+set -a && source .env.production.local && set +a
+npx tsx scripts/setup-db-roles.ts
 ```
 
-**Nota**: En Neon Free, el usuario del proyecto es el owner. `setup-db-roles.ts`
-necesita este usuario para CREATE ROLE y GRANT. El rol `intranet_app` creado
-tendrá privilegios restringidos.
+El script:
+- Intenta crear el rol `intranet_app` (puede fallar en Supabase, se maneja)
+- Desactiva RLS en todas las tablas (la app usa canPerform, no RLS)
+- Aplica REVOKE en audit_logs si el rol existe
+
+**Nota**: En Supabase Free, el usuario `postgres.[ref]` es el owner del proyecto.
+Si CREATE ROLE no está disponible, la aplicación se conecta como el usuario
+del proyecto y la inmutabilidad de auditoría se garantiza por el trigger.
 
 ### 2.5 Inicializar institución
 
@@ -156,9 +170,9 @@ npx prisma db seed
 
 ## 5. Respaldos
 
-Neon Free incluye:
+Supabase Free incluye:
 - Point-in-time recovery (últimos 7 días)
-- Respaldo automático
+- Respaldo automático diario
 
 Para respaldo manual:
 

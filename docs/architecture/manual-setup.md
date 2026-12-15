@@ -23,30 +23,33 @@ Seleccionar:
 - Build command: (default)
 - Output directory: (default)
 
-### 2. Crear proyecto en Neon
+### 2. Configurar credenciales de Supabase
 
-1. Ir a [console.neon.tech](https://console.neon.tech)
-2. Crear cuenta (Sign up with GitHub recomendado)
-3. Create Project:
-   - Name: `intranet-educativa`
-   - Region: `AWS US East (Ohio)` — más cercana a Vercel iad1
-   - PostgreSQL version: 16
-4. Copiar las connection strings:
-   - **Pooled** → para `DATABASE_URL`
-   - **Direct** → para `DIRECT_URL` y `DATABASE_URL_MIGRATIONS`
+El proyecto ya existe en Supabase (Org: UNSCH, Proyecto: Intranet Educativa).
 
-### 3. Ejecutar migraciones en Neon
+1. Ir a Supabase Dashboard → Project Settings → Database → Connection string
+2. Copiar las cadenas de conexión:
+   - **Session mode** (puerto 5432) → para `DATABASE_URL` y `DIRECT_URL`
+   - **NO usar transaction mode** (puerto 6543) — incompatible con interactive transactions
+3. Pegar en `.env.production.local` (ya creado, excluido de Git)
+
+### 3. Ejecutar migraciones en Supabase
 
 ```bash
-# Desde el directorio del proyecto
-DIRECT_URL="<direct_string>" DATABASE_URL="<pooled_string>" npx prisma migrate deploy
+# Cargar variables de producción
+set -a && source .env.production.local && set +a
+npx prisma migrate deploy
 ```
 
-### 4. Configurar roles restringidos
+### 4. Configurar roles y desactivar RLS
 
 ```bash
-DATABASE_URL_MIGRATIONS="<direct_string>" DATABASE_URL="<pooled_string>" npx tsx scripts/setup-db-roles.ts
+set -a && source .env.production.local && set +a
+npx tsx scripts/setup-db-roles.ts
 ```
+
+El script desactiva RLS en las tablas (la app usa canPerform, no RLS de PostgreSQL)
+y aplica restricciones de auditoría si el rol `intranet_app` puede crearse.
 
 ### 5. Configurar variables en Vercel
 
@@ -63,8 +66,8 @@ vercel env add APP_URL production
 ```
 
 Valores:
-- `DATABASE_URL`: connection string pooled de Neon
-- `DIRECT_URL`: connection string directa de Neon
+- `DATABASE_URL`: session mode pooler de Supabase (puerto 5432)
+- `DIRECT_URL`: session mode pooler o conexión directa de Supabase
 - `SESSION_SECRET`: `openssl rand -hex 32`
 - `INIT_SECRET`: `openssl rand -hex 16`
 - `EMAIL_TOKEN_KEY`: `openssl rand -hex 32`
@@ -125,7 +128,7 @@ curl -X POST https://intranet.sistemainstitucioneducativa.stream/api/auth/login 
 
 | Bloque | Acción requerida | Bloqueante |
 |--------|-----------------|------------|
-| Neon | Crear cuenta y proyecto | Requiere autenticación manual |
+| Supabase | Configurar credenciales en .env.production.local | Requiere copiar desde dashboard |
 | Vercel | `vercel login` | Token expirado/inválido |
 | Cloudflare DNS | Agregar CNAME | Requiere acceso al dashboard |
 | Resend | Obtener API key | Requiere cuenta verificada |

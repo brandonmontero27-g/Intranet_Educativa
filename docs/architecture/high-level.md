@@ -36,19 +36,21 @@ Next.js 15 (App Router), desplegado en infraestructura serverless.
                                         │
                                         ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                       NEON                                      │
-│  PostgreSQL 16 (serverless)                                     │
+│                     SUPABASE                                    │
+│  PostgreSQL 15 (managed, East US)                               │
 │  ┌────────────┐  ┌──────────────┐                               │
-│  │  Pooled     │  │  Direct       │                              │
-│  │  Connection │  │  Connection   │                              │
-│  │  (app)      │  │  (migrations) │                              │
+│  │  Session    │  │  Direct       │                              │
+│  │  Pooler     │  │  Connection   │                              │
+│  │  :5432 (app)│  │  (migrations) │                              │
 │  └────────────┘  └──────────────┘                               │
 │                                                                 │
 │  Características:                                               │
-│  - Roles restringidos (intranet_app: sin DELETE en audit_logs)  │
+│  - Supavisor session mode (interactive transactions)            │
 │  - Triggers de inmutabilidad de auditoría                       │
 │  - Índices únicos parciales                                     │
 │  - Bloqueos consultivos (advisory locks)                        │
+│  - RLS desactivado (autorización via canPerform)                │
+│  - Data API desactivada                                         │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -57,7 +59,7 @@ Next.js 15 (App Router), desplegado en infraestructura serverless.
 | Servicio | Propósito | Plan |
 |----------|-----------|------|
 | Vercel | Hosting serverless | Hobby (gratis) |
-| Neon | PostgreSQL administrado | Free Tier |
+| Supabase | PostgreSQL administrado | Free Tier |
 | Cloudflare | DNS, CDN, HTTPS | Free |
 | Resend | Email transaccional | Free (100/día) |
 | GitHub Actions | CI/CD | Free (2000 min/mes) |

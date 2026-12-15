@@ -4,10 +4,10 @@
 
 | Variable | Dev | Test | Build | Prod | Migr | Mail | Requerida |
 |----------|-----|------|-------|------|------|------|-----------|
-| `DATABASE_URL` | local:5432 | local:5433 | placeholder | Neon pooled | — | — | Sí |
-| `DIRECT_URL` | — | — | — | Neon direct | — | — | Prod only |
+| `DATABASE_URL` | local:5432 | local:5433 | placeholder | Supabase session :5432 | — | — | Sí |
+| `DIRECT_URL` | — | — | — | Supabase direct | — | — | Prod only |
 | `DATABASE_URL_TEST` | — | local:5433 | — | — | — | — | Test only |
-| `DATABASE_URL_MIGRATIONS` | local:5432 | — | — | — | Neon direct | — | Migr only |
+| `DATABASE_URL_MIGRATIONS` | local:5432 | — | — | — | Supabase direct | — | Migr only |
 | `SESSION_SECRET` | dev value | test value | placeholder | **secreto** | — | — | Sí |
 | `INIT_SECRET` | dev value | test value | placeholder | **secreto** | — | — | Sí |
 | `EMAIL_TOKEN_KEY` | dev value | test value | placeholder | **secreto** | — | — | Sí |
@@ -23,14 +23,14 @@
 ### DATABASE_URL
 - **Uso**: Prisma Client — todas las consultas de la aplicación
 - **Formato**: `postgresql://user:pass@host:port/db?sslmode=require`
-- **En Neon**: usar connection string **pooled** (pgbouncer)
+- **En Supabase**: usar **session mode pooler** (puerto 5432, NO 6543)
 - **En Vercel**: configurar como Environment Variable (encrypted)
 - **NUNCA** debe apuntar a la DB de test en producción
 
 ### DIRECT_URL
 - **Uso**: Prisma — migraciones y operaciones que requieren conexión directa
 - **Formato**: `postgresql://user:pass@host:port/db?sslmode=require`
-- **En Neon**: usar connection string **directa** (sin pooler)
+- **En Supabase**: usar session mode pooler o conexión directa
 - **Solo requerida en producción** (en dev, Prisma usa DATABASE_URL)
 
 ### DATABASE_URL_TEST
@@ -41,7 +41,7 @@
 ### DATABASE_URL_MIGRATIONS
 - **Uso**: Script `setup-db-roles.ts`
 - **Requiere**: rol con privilegios CREATE ROLE, GRANT
-- **En Neon**: usar la connection string del owner del proyecto
+- **En Supabase**: usar la connection string del usuario postgres del proyecto
 
 ### SESSION_SECRET
 - **Uso**: Firma de cookies de sesión
