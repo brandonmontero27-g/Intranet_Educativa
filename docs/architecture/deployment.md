@@ -154,10 +154,10 @@ vercel promote <DEPLOYMENT_URL> --yes
 
 ## Costos (plan gratuito)
 
-| Servicio        | Límite                                 | Uso estimado              |
-| --------------- | -------------------------------------- | ------------------------- |
-| Vercel Hobby    | 100 GB bandwidth, 100 hrs serverless   | < 5%                      |
-| Supabase Free   | 500 MB storage, 2 projects             | < 10%                     |
-| Cloudflare Free | Unlimited DNS, 100K workers (no usado) | < 1%                      |
-| Resend Free     | 100 emails/día, 3000/mes               | < 20%                     |
+| Servicio        | Límite                                 | Uso estimado               |
+| --------------- | -------------------------------------- | -------------------------- |
+| Vercel Hobby    | 100 GB bandwidth, 100 hrs serverless   | < 5%                       |
+| Supabase Free   | 500 MB storage, 2 projects             | < 10%                      |
+| Cloudflare Free | Unlimited DNS, 100K workers (no usado) | < 1%                       |
+| Resend Free     | 100 emails/día, 3000/mes               | < 20%                      |
 | GitHub Actions  | 2000 min/mes (privado)                 | ~15% (~10 min × 30 pushes) |
