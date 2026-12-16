@@ -1,7 +1,7 @@
-// NOTE: This script requires a POST /api/auth/login endpoint.
-// The current system uses Next.js Server Actions for authentication,
-// which are not callable via k6 HTTP module. This script will only
-// work if a test API route is added, or against a future REST API.
+// NOTE: This script references a POST /api/auth/login endpoint that
+// does not exist in the current implementation. Authentication uses
+// Next.js Server Actions (see src/app/(auth)/login/actions.ts).
+// Use authenticated-baseline.js with session cookie injection instead.
 //
 // Guard: refuses to run against production URLs.
 
