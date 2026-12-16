@@ -96,8 +96,8 @@ vercel domains add intranet.sistemainstitucioneducativa.stream
    - Type: CNAME
    - Name: intranet
    - Target: cname.vercel-dns.com
-   - Proxy status: Proxied (nube naranja)
-3. Verificar SSL/TLS → Full (strict)
+   - Proxy status: DNS Only (nube gris)
+3. Verificar que Vercel emita el certificado HTTPS (Let's Encrypt)
 
 ### 9. Inicializar la aplicación
 

@@ -8,38 +8,39 @@
 
 ## Registro DNS requerido
 
-| Tipo  | Nombre   | Valor                | Proxy             | TTL  |
-| ----- | -------- | -------------------- | ----------------- | ---- |
-| CNAME | intranet | cname.vercel-dns.com | Proxied (naranja) | Auto |
+| Tipo  | Nombre   | Valor                | Proxy           | TTL  |
+| ----- | -------- | -------------------- | --------------- | ---- |
+| CNAME | intranet | cname.vercel-dns.com | DNS Only (gris) | Auto |
 
 **Notas**:
 
 - El valor `cname.vercel-dns.com` es el CNAME estándar de Vercel para dominios personalizados
-- El proxy de Cloudflare (nube naranja) habilita CDN y protección DDoS
+- Cloudflare opera en modo DNS Only: proporciona resolución DNS y gestión del dominio,
+  pero no actúa como proxy ni CDN para este subdominio
+- La CDN, terminación TLS y caché de borde son responsabilidad exclusiva de Vercel Edge Network
 - NO crear registro A; Vercel requiere CNAME para dominios personalizados
 - NO modificar registros existentes de SportLive u otros subdominios
+
+## Responsabilidades por servicio
+
+| Servicio   | Responsabilidad                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| Cloudflare | Resolución DNS, gestión del dominio                                                          |
+| Vercel     | CDN (Edge Network), terminación TLS (Let's Encrypt), caché de borde, protección contra abuso |
 
 ## Configuración de Cloudflare
 
 ### SSL/TLS
 
-- Modo: **Full (strict)**
-- Certificado de origen: no requerido (Vercel provee certificado)
-- Always Use HTTPS: activado
-- Minimum TLS Version: 1.2
+- Modo: no aplica directamente (con DNS Only, Cloudflare no intercepta TLS)
+- Certificado HTTPS: gestionado por Vercel (Let's Encrypt, auto-renovación)
+- El certificado actual es válido hasta 2027-03-15
 
-### Caché
+### DNS
 
-- No se requieren Page Rules adicionales
-- El `Cache-Control` de la aplicación controla el comportamiento
-- Estáticos (`/_next/static/*`): cacheados automáticamente por Cloudflare
-- Dinámicos: no cacheados (no-store)
-
-### Seguridad
-
-- Bot Fight Mode: considerar activar
-- Challenge Passage: 30 minutos
-- Browser Integrity Check: activado
+- Cloudflare provee resolución DNS rápida con su red Anycast
+- El registro CNAME apunta a la infraestructura de Vercel
+- No se requieren Page Rules, Cache Rules ni WAF en Cloudflare
 
 ## Configuración de Vercel
 
@@ -53,35 +54,37 @@ Vercel Dashboard → Project Settings → Domains
 
 Vercel emite automáticamente un certificado Let's Encrypt para el dominio.
 
-### Compatibilidad Cloudflare + Vercel
+### Servicios de Vercel activos
 
-| Aspecto    | Configuración                                      |
-| ---------- | -------------------------------------------------- |
-| SSL        | Full (strict) en Cloudflare — evita redirect loops |
-| Proxy      | Compatible — Cloudflare como reverse proxy         |
-| Cache      | Cloudflare respeta Cache-Control del origin        |
-| Websockets | No requeridos en esta aplicación                   |
-| HTTP/2     | Habilitado en ambos                                |
+| Aspecto            | Configuración                                          |
+| ------------------ | ------------------------------------------------------ |
+| TLS                | Let's Encrypt, auto-renovación, TLS 1.2+               |
+| CDN                | Vercel Edge Network (~300 PoPs globales)               |
+| Caché de estáticos | `/_next/static/*` con `immutable`, favicon con `s-w-r` |
+| HTTP/2             | Habilitado                                             |
+| Protección         | Protección básica contra abuso (plan Hobby)            |
 
 ## Verificación
 
 ```bash
-# Resolución DNS
-dig intranet.sistemainstitucioneducativa.stream +short
-# → Debe resolver a IPs de Cloudflare
+# Resolución DNS (debe resolver a IPs de Vercel, no de Cloudflare)
+nslookup intranet.sistemainstitucioneducativa.stream
+# → CNAME: 433007dc...vercel-dns-017.com
+# → IPs: 64.29.17.1, 216.198.79.1
 
 # Certificado HTTPS
 curl -vI https://intranet.sistemainstitucioneducativa.stream 2>&1 | grep "subject:"
-# → CN=intranet.sistemainstitucioneducativa.stream
+# → CN=intranet.sistemainstitucioneducativa.stream (Let's Encrypt)
 
-# Headers de Cloudflare
-curl -I https://intranet.sistemainstitucioneducativa.stream 2>&1 | grep -i "cf-"
-# → cf-ray, cf-cache-status headers presentes
+# Headers de Vercel (no deben aparecer headers cf-)
+curl -sI https://intranet.sistemainstitucioneducativa.stream/login | grep -iE "server:|x-vercel"
+# → Server: Vercel
+# → X-Vercel-Cache: HIT
 ```
 
 ## Precauciones
 
-- No usar DNS-only (nube gris) si se desea CDN de Cloudflare
-- No configurar redirect rules que interfieran con Vercel
+- No activar proxy de Cloudflare (nube naranja) sin evaluar compatibilidad con Vercel
+- No configurar redirect rules en Cloudflare que interfieran con Vercel
 - No activar Cloudflare Workers ni Pages para este subdominio
 - No modificar registros de subdominios existentes

@@ -15,7 +15,42 @@
 | CSS           | Tailwind CSS               | 4.x          |
 | Testing unit  | Vitest                     | 3.x          |
 | Testing E2E   | Playwright                 | 1.x          |
-| Testing perf  | Grafana k6                 | 0.54         |
+| Testing perf  | Grafana k6                 | 0.56         |
+
+## Modelo de datos (Mermaid)
+
+```mermaid
+erDiagram
+    Institution ||--o{ EducationLevel : tiene
+    EducationLevel ||--o{ Grade : tiene
+    Grade ||--o{ Section : tiene
+
+    Person ||--o{ StudentProfile : tiene
+    Person ||--o{ TeacherProfile : tiene
+    Person ||--o{ StaffProfile : tiene
+    Person ||--o{ ParentProfile : tiene
+    Person ||--o| UserAccount : tiene
+
+    UserAccount ||--o{ UserRole : asigna
+    UserRole }o--|| Role : referencia
+    Role ||--o{ RolePermission : otorga
+    RolePermission }o--|| Permission : referencia
+    UserAccount ||--o{ Session : mantiene
+
+    StudentProfile }o--|| Grade : inscrito
+    StudentProfile }o--|| Section : asignado
+    TeacherProfile ||--o{ TeacherGradeAssignment : imparte
+    TeacherGradeAssignment }o--|| Grade : referencia
+
+    ParentProfile ||--o{ ParentStudentLink : vincula
+    ParentStudentLink }o--|| StudentProfile : referencia
+
+    AcademicPeriod ||--o{ Subperiod : divide
+    AuditLog }o--|| UserAccount : registra
+```
+
+**Nota**: 26 modelos y 10 enums definidos en `prisma/schema.prisma` (600 líneas).
+1 migración aplicada.
 
 ## Estructura de directorios
 

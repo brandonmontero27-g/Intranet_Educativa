@@ -1,6 +1,57 @@
 # Diagrama de despliegue — Intranet Educativa
 
-## Flujo de red
+## Flujo de red (Mermaid)
+
+```mermaid
+graph TD
+    U[Usuario - Navegador] -->|HTTPS TLS 1.3| CF
+    CF[Cloudflare DNS Only<br/>CNAME → vercel-dns] -->|Resolución DNS| VE
+
+    subgraph Vercel["Vercel (Hobby)"]
+        VE[Edge Network<br/>TLS termination + CDN]
+        MW[Middleware Edge Runtime<br/>Auth gate + Security headers]
+        SF[Serverless Functions<br/>Server Components + Actions + API]
+    end
+
+    VE --> MW --> SF
+
+    SF -->|PostgreSQL TLS pooled| SV
+
+    subgraph Supabase["Supabase (Free)"]
+        SV[Supavisor Session Pooler :5432]
+        PG[(PostgreSQL 17<br/>East US / N. Virginia)]
+    end
+
+    SV --> PG
+```
+
+## CI/CD Pipeline (Mermaid)
+
+```mermaid
+graph TD
+    PUSH[git push → 001-fundamentos-intranet] --> LINT
+    PUSH --> UT
+    PUSH --> IT
+    PUSH --> E2E
+    PUSH --> BUILD
+
+    LINT[lint-and-typecheck<br/>tsc + eslint + prettier]
+    UT[unit-tests<br/>vitest · 426 pruebas]
+    IT[integration-tests<br/>vitest · 247 pruebas<br/>+ PostgreSQL 16 service]
+    E2E[e2e-tests<br/>playwright · 63 pruebas<br/>+ PostgreSQL 16 service]
+    BUILD[build<br/>next build]
+
+    LINT --> DEPLOY
+    UT --> DEPLOY
+    IT --> DEPLOY
+    E2E --> DEPLOY
+    BUILD --> DEPLOY
+
+    DEPLOY[deploy<br/>vercel@69.2.0 --prod<br/>token: project-scoped<br/>concurrency: 1]
+    DEPLOY -->|Producción| PROD[Vercel Production]
+```
+
+## Flujo de red (ASCII)
 
 ```
 Usuario (navegador)
@@ -152,13 +203,13 @@ La versión 69.2.0 resuelve esta incompatibilidad.
 
 ## Estrategia de caché
 
-| Recurso            | Cache-Control                                  | Dónde                               |
-| ------------------ | ---------------------------------------------- | ----------------------------------- |
-| `/_next/static/*`  | `public, max-age=31536000, immutable`          | Vercel CDN + Cloudflare + navegador |
-| `/favicon.ico`     | `public, max-age=86400, s-w-r=604800`          | Vercel CDN + navegador              |
-| Rutas autenticadas | `no-store, no-cache, must-revalidate, private` | Middleware                          |
-| Server Actions     | `no-store` (implícito POST)                    | Next.js                             |
-| API Routes         | `no-store, private`                            | Middleware                          |
+| Recurso            | Cache-Control                                  | Dónde                  |
+| ------------------ | ---------------------------------------------- | ---------------------- |
+| `/_next/static/*`  | `public, max-age=31536000, immutable`          | Vercel CDN + navegador |
+| `/favicon.ico`     | `public, max-age=86400, s-w-r=604800`          | Vercel CDN + navegador |
+| Rutas autenticadas | `no-store, no-cache, must-revalidate, private` | Middleware             |
+| Server Actions     | `no-store` (implícito POST)                    | Next.js                |
+| API Routes         | `no-store, private`                            | Middleware             |
 
 ## Costos (plan gratuito)
 

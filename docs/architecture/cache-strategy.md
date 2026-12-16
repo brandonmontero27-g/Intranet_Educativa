@@ -11,8 +11,12 @@ y no sensibles, delimitados por ruta.
 ## Capas de caché
 
 ```
-Navegador → Cloudflare CDN → Vercel Edge → Serverless Function → Supabase
+Navegador → Vercel Edge Network → Serverless Function → Supabase
 ```
+
+**Nota**: Cloudflare opera en modo DNS Only (nube gris) y no participa como
+capa de caché. La CDN y caché de borde son responsabilidad exclusiva de
+Vercel Edge Network.
 
 ### 1. Navegador
 
@@ -22,27 +26,18 @@ Navegador → Cloudflare CDN → Vercel Edge → Serverless Function → Supabas
 | `/favicon.ico`     | `public, max-age=86400, s-w-r=604800` | Revalida diario                |
 | Rutas autenticadas | `no-store, private`                   | Nunca cachea                   |
 
-### 2. Cloudflare CDN
+### 2. Vercel Edge Network
 
-| Recurso               | Comportamiento                   |
-| --------------------- | -------------------------------- |
-| `/_next/static/*`     | Cachea en edge (respeta max-age) |
-| `/favicon.ico`        | Cachea en edge                   |
-| HTML dinámico         | NO cachea (no-store)             |
-| Server Actions (POST) | NO cachea (método POST)          |
+| Recurso               | Comportamiento                                   |
+| --------------------- | ------------------------------------------------ |
+| `/_next/static/*`     | Cachea en edge con `immutable` (CDN global)      |
+| `/favicon.ico`        | Cachea en edge (PRERENDER)                       |
+| HTML dinámico         | NO cachea (no-store)                             |
+| Server Actions (POST) | NO cachea (método POST)                          |
+| ISR                   | No configurado (todas las páginas son dinámicas) |
+| Functions             | Sin caché de función                             |
 
-Configuración: proxy activado, SSL Full (strict).
-No se requiere Page Rule ni Cache Rule adicional.
-
-### 3. Vercel Edge
-
-| Recurso   | Comportamiento                                   |
-| --------- | ------------------------------------------------ |
-| Estáticos | Servidos desde CDN con `immutable`               |
-| ISR       | No configurado (todas las páginas son dinámicas) |
-| Functions | Sin caché de función                             |
-
-### 4. Next.js (aplicación)
+### 3. Next.js (aplicación)
 
 | Mecanismo       | Estado                                    |
 | --------------- | ----------------------------------------- |

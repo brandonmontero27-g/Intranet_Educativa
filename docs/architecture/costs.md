@@ -44,21 +44,16 @@
 - Data API desactivada (no requerida)
 - Supabase Auth no utilizado (autenticación propia con Argon2id)
 
-### Cloudflare — Plan Free
+### Cloudflare — Plan Free (DNS Only)
 
-| Recurso          | Límite     | Uso estimado |
-| ---------------- | ---------- | ------------ |
-| DNS Queries      | Ilimitadas | —            |
-| CDN Bandwidth    | Ilimitado  | < 5 GB       |
-| SSL Certificates | Ilimitados | 1            |
-| DDoS Protection  | Incluida   | —            |
-| Page Rules       | 3          | 0            |
-| WAF Rules        | 5          | 0-1          |
+| Recurso     | Límite     | Uso estimado |
+| ----------- | ---------- | ------------ |
+| DNS Queries | Ilimitadas | —            |
 
-**Restricciones relevantes**:
-
-- Sin WAF avanzado
-- Sin analytics de caché detallado
+**Nota**: Cloudflare opera en modo DNS Only (nube gris) para este subdominio.
+No se utiliza como CDN, proxy, WAF ni SSL. Esas funciones las provee Vercel.
+Los recursos de CDN Bandwidth, Page Rules y WAF Rules del plan gratuito de
+Cloudflare no aplican a esta configuración.
 
 ### Resend — Plan Free
 
@@ -100,10 +95,23 @@
 | WAF avanzado                   | Cloudflare        | Pro            | $20/mes        |
 | CI/CD > 2000 min               | GitHub            | Team           | $4/usuario/mes |
 
+## Costos de dominio (único costo no recurrente mensual)
+
+| Concepto                            | Costo                    | Frecuencia |
+| ----------------------------------- | ------------------------ | ---------- |
+| Registro de dominio (.stream TLD)   | Variable según registrar | Anual      |
+| Renovación de dominio (.stream TLD) | Variable según registrar | Anual      |
+
+**Nota**: el dominio `sistemainstitucioneducativa.stream` fue adquirido como
+parte del proyecto. El costo exacto de adquisición y renovación depende del
+registrar utilizado y no se incluye en el costo mensual de infraestructura
+porque es un gasto anual independiente de los servicios cloud.
+
 ## Notas
 
-- Todos los costos verificados a diciembre 2026
+- Todos los costos de servicios verificados a diciembre 2026
 - Los límites pueden cambiar; consultar documentación oficial
 - El plan gratuito es adecuado para demostración académica y operación
   de una institución educativa con < 500 usuarios activos
 - No se han contratado ni activado servicios de pago
+- El único gasto fuera de los planes gratuitos es la renovación anual del dominio

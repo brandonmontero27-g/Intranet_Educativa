@@ -48,7 +48,10 @@ los resultados no se invalidan, pero el entorno difiere del resto de las fases.
 | read_duration     | 2.69ms | 2.26ms | 3.57ms | 4.16ms | 8.72ms | 69.75ms |
 | http_req_duration | 2.69ms | 2.26ms | 3.57ms | 4.16ms | 8.72ms | 69.75ms |
 
-Requests totales: ~600. Checks: 100%. Errores: 0%. Todos los thresholds pasaron.
+Requests totales: 2,448. Checks: 100%. Errores: 0%. Todos los thresholds pasaron.
+
+**Nota**: el conteo de 2,448 requests proviene del reporte generado durante la
+sesión de validación. Los logs originales de k6 no fueron conservados.
 
 ### Fase 2 — Smoke test producción (3 VUs, Vercel Hobby)
 
