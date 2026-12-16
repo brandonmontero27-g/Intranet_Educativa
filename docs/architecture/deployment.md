@@ -111,10 +111,11 @@ GitHub (push a 001-fundamentos-intranet)
 │               │ ✓ 5 jobs pass    │
 │  ┌────────────▼───────────────┐  │
 │  │ deploy                     │  │
+│  │  vercel@69.2.0             │  │
 │  │  vercel pull (vinculación) │  │
 │  │  vercel deploy --prod      │  │
+│  │  token: project-scoped     │  │
 │  │  concurrency: 1            │  │
-│  │  cancel-in-progress: true  │  │
 │  └────────────────────────────┘  │
 └──────────────┬───────────────────┘
                │ ✓ Producción
@@ -141,6 +142,13 @@ Alternativamente, mediante CLI:
 ```bash
 vercel promote <DEPLOYMENT_URL> --yes
 ```
+
+### Vercel CLI y tokens project-scoped
+
+El token de despliegue (`vcp_`) está restringido al proyecto `intranet-educativa`.
+Los tokens project-scoped no permiten acceder a `GET /v2/user`, lo cual causa
+que Vercel CLI ≤ 54.x falle con "Could not retrieve Project Settings".
+La versión 69.2.0 resuelve esta incompatibilidad.
 
 ## Estrategia de caché
 
