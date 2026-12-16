@@ -1,8 +1,24 @@
+// NOTE: This script requires a POST /api/auth/login endpoint.
+// The current system uses Next.js Server Actions for authentication,
+// which are not callable via k6 HTTP module. This script will only
+// work if a test API route is added, or against a future REST API.
+//
+// Guard: refuses to run against production URLs.
+
 import http from "k6/http";
 import { check, sleep } from "k6";
 import { Rate, Trend } from "k6/metrics";
 
 const BASE_URL = __ENV.BASE_URL || "http://localhost:3000";
+
+if (
+  BASE_URL.includes("vercel.app") ||
+  BASE_URL.includes("sistemainstitucioneducativa")
+) {
+  throw new Error(
+    "Authenticated load tests must not run against production. Use local-baseline.js or smoke-production.js instead."
+  );
+}
 
 const errorRate = new Rate("errors");
 const loginDuration = new Trend("login_duration", true);
@@ -22,15 +38,21 @@ export const options = {
   },
   thresholds: {
     http_req_duration: ["p(95)<200"],
-    "read_duration": ["p(95)<200"],
+    read_duration: ["p(95)<200"],
     errors: ["rate<0.01"],
   },
 };
 
 function getSessionCookie() {
+  if (!__ENV.TEST_EMAIL || !__ENV.TEST_PASSWORD) {
+    throw new Error(
+      "TEST_EMAIL and TEST_PASSWORD environment variables are required."
+    );
+  }
+
   const loginPayload = JSON.stringify({
-    email: __ENV.TEST_EMAIL || "admin@demo.edu.pe",
-    password: __ENV.TEST_PASSWORD || "Demo2024!SecurePassword",
+    email: __ENV.TEST_EMAIL,
+    password: __ENV.TEST_PASSWORD,
   });
 
   const loginRes = http.post(`${BASE_URL}/api/auth/login`, loginPayload, {
