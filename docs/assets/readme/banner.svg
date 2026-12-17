@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1628"/>
+      <stop offset="40%" style="stop-color:#152238"/>
+      <stop offset="100%" style="stop-color:#0a1628"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#2563eb"/>
+      <stop offset="100%" style="stop-color:#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#2563eb;stop-opacity:0"/>
+      <stop offset="15%" style="stop-color:#2563eb;stop-opacity:1"/>
+      <stop offset="85%" style="stop-color:#60a5fa;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#60a5fa;stop-opacity:0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="300" fill="url(#bg)" rx="12"/>
+
+  <!-- Grid -->
+  <g opacity="0.03" stroke="#94a3b8" stroke-width="0.5">
+    <line x1="0" y1="60" x2="900" y2="60"/>
+    <line x1="0" y1="120" x2="900" y2="120"/>
+    <line x1="0" y1="180" x2="900" y2="180"/>
+    <line x1="0" y1="240" x2="900" y2="240"/>
+    <line x1="180" y1="0" x2="180" y2="300"/>
+    <line x1="360" y1="0" x2="360" y2="300"/>
+    <line x1="540" y1="0" x2="540" y2="300"/>
+    <line x1="720" y1="0" x2="720" y2="300"/>
+  </g>
+
+  <!-- Geometric accents -->
+  <circle cx="90" cy="55" r="35" fill="#2563eb" opacity="0.05"/>
+  <circle cx="810" cy="245" r="45" fill="#60a5fa" opacity="0.04"/>
+  <rect x="760" y="25" width="50" height="50" rx="6" fill="#2563eb" opacity="0.03" transform="rotate(12 785 50)"/>
+
+  <!-- Graduation icon -->
+  <g transform="translate(450, 72)" opacity="0.85">
+    <polygon points="0,-24 -34,-8 0,8 34,-8" fill="url(#accent)" opacity="0.8"/>
+    <line x1="0" y1="8" x2="0" y2="20" stroke="#60a5fa" stroke-width="1.8" opacity="0.5"/>
+    <path d="M-16,2 Q-16,16 0,18 Q16,16 16,2" fill="none" stroke="#60a5fa" stroke-width="1.2" opacity="0.4"/>
+  </g>
+
+  <!-- Title -->
+  <text x="450" y="138" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="34" font-weight="800" fill="#f1f5f9" letter-spacing="2">
+    INTRANET EDUCATIVA INTEGRAL
+  </text>
+
+  <!-- Accent line -->
+  <rect x="250" y="154" width="400" height="2" rx="1" fill="url(#line)"/>
+
+  <!-- Subtitle -->
+  <text x="450" y="182" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#94a3b8" letter-spacing="0.5">
+    Sistema de gestion academica · Arquitectura monolitica modular
+  </text>
+
+  <!-- Tech tags -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="500">
+    <rect x="175" y="206" width="72" height="24" rx="12" fill="#2563eb" opacity="0.12"/>
+    <text x="211" y="222" text-anchor="middle" fill="#60a5fa">Next.js 15</text>
+
+    <rect x="257" y="206" width="80" height="24" rx="12" fill="#2563eb" opacity="0.12"/>
+    <text x="297" y="222" text-anchor="middle" fill="#60a5fa">TypeScript</text>
+
+    <rect x="347" y="206" width="64" height="24" rx="12" fill="#2563eb" opacity="0.12"/>
+    <text x="379" y="222" text-anchor="middle" fill="#60a5fa">Prisma 6</text>
+
+    <rect x="421" y="206" width="84" height="24" rx="12" fill="#2563eb" opacity="0.12"/>
+    <text x="463" y="222" text-anchor="middle" fill="#60a5fa">PostgreSQL</text>
+
+    <rect x="515" y="206" width="52" height="24" rx="12" fill="#2563eb" opacity="0.12"/>
+    <text x="541" y="222" text-anchor="middle" fill="#60a5fa">Vercel</text>
+
+    <rect x="577" y="206" width="72" height="24" rx="12" fill="#2563eb" opacity="0.12"/>
+    <text x="613" y="222" text-anchor="middle" fill="#60a5fa">Supabase</text>
+
+    <rect x="659" y="206" width="68" height="24" rx="12" fill="#2563eb" opacity="0.12"/>
+    <text x="693" y="222" text-anchor="middle" fill="#60a5fa">k6 + CI/CD</text>
+  </g>
+
+  <!-- University -->
+  <text x="450" y="265" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#64748b" letter-spacing="0.4">
+    Universidad Nacional de San Cristobal de Huamanga · Arquitectura de Software · 2026-II
+  </text>
+</svg>
